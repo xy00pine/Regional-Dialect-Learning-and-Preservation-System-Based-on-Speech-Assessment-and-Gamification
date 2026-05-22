@@ -1,0 +1,217 @@
+<view class="container">
+  <view class="user-section">
+    <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" hover-class="none">
+      <image class="avatar" src="{{profile.avatar_url || '/images/default-avatar.png'}}" mode="aspectFill" />
+    </button>
+    <view class="user-info">
+      <view class="nickname-display" bindtap="onNicknameTap">
+        <text class="nickname-text">{{profile.nickname || '点击设置昵称'}}</text>
+        <text class="nickname-edit-icon">✏️</text>
+      </view>
+      <text class="user-id">ID: {{profile.user_code || '未登录'}}</text>
+      <view class="user-meta-row">
+        <view class="level-badge">{{profile.level_name || 'Lv.1 语言学徒'}}</view>
+        <button class="phone-tag {{phoneBound ? 'bound' : 'unbound'}}" wx:if="{{!phoneBound}}" open-type="getPhoneNumber" bindgetphonenumber="onGetPhoneNumber">📱绑定手机</button>
+        <view class="phone-tag bound" wx:if="{{phoneBound}}">📱{{phoneDisplay}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="stats-row">
+    <view class="stat-item" bindtap="onCheckIn">
+      <text class="stat-value">{{checkedIn ? '✓' : '📅'}}</text>
+      <text class="stat-label">{{checkedIn ? '已签到' : '点击签到'}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{streakDays}}</text>
+      <text class="stat-label">连续打卡</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{profile.coin}}</text>
+      <text class="stat-label">方言币</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{profile.badge_count}}</text>
+      <text class="stat-label">获得徽章</text>
+    </view>
+  </view>
+
+  <view class="daily-task-section" wx:if="{{dailyTasks.length > 0}}">
+    <view class="daily-task-header">
+      <text class="section-title">今日任务</text>
+      <text class="daily-task-progress">{{completedCount}}/{{dailyTasks.length}}</text>
+    </view>
+    <view class="daily-task-list">
+      <view class="daily-task-item {{item.isCompleted ? 'completed' : ''}}" wx:for="{{dailyTasks}}" wx:key="taskId">
+        <view class="task-icon">{{item.icon || '📋'}}</view>
+        <view class="task-info">
+          <text class="task-name">{{item.taskName}}</text>
+          <text class="task-desc">{{item.taskDesc}}</text>
+        </view>
+        <view class="task-action" wx:if="{{item.isCompleted && !item.isRewarded}}" bindtap="onClaimTask" data-id="{{item.taskId}}">
+          <text class="claim-btn">领+{{item.coinReward}}</text>
+        </view>
+        <view class="task-action" wx:elif="{{item.isRewarded}}">
+          <text class="claimed-btn">已领</text>
+        </view>
+        <view class="task-action" wx:else>
+          <text class="progress-text">{{item.currentValue}}/{{item.targetValue}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="leaderboard-section">
+    <view class="leaderboard-header">
+      <text class="section-title">学习进度排行榜</text>
+      <view class="tabs">
+        <view class="tab {{activeTab === 'weekly' ? 'active' : ''}}" data-tab="weekly" bindtap="switchTab">本周</view>
+        <view class="tab {{activeTab === 'total' ? 'active' : ''}}" data-tab="total" bindtap="switchTab">总榜</view>
+      </view>
+    </view>
+
+    <view class="current-rank" wx:if="{{currentUserRank}}">
+      <view class="rank-info">
+        <text class="rank-label">我的排名</text>
+        <text class="rank-value">第{{currentUserRank.rank}}名</text>
+      </view>
+      <view class="rank-score">
+        <text>{{currentUserRank.totalScore}}分</text>
+        <text class="rank-count">/{{currentUserRank.challengeCount}}次</text>
+      </view>
+    </view>
+
+    <view class="leaderboard-list" wx:if="{{!loading && leaderboard.length > 0}}">
+      <view class="list-item {{item.isCurrentUser ? 'current' : ''}}" wx:for="{{leaderboard}}" wx:key="userId">
+        <view class="rank {{item.rank <= 3 ? 'top' : ''}}">
+          <text wx:if="{{item.rank === 1}}">🥇</text>
+          <text wx:elif="{{item.rank === 2}}">🥈</text>
+          <text wx:elif="{{item.rank === 3}}">🥉</text>
+          <text wx:else>{{item.rank}}</text>
+        </view>
+        <image class="avatar" src="{{item.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill" />
+        <view class="info">
+          <text class="nickname">{{item.nickname}}</text>
+          <text class="count">{{item.challengeCount}}次挑战</text>
+        </view>
+        <view class="score">
+          <text class="score-num">{{item.totalScore}}</text>
+          <text class="score-unit">分</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="loading" wx:if="{{loading}}">
+      <text>加载中...</text>
+    </view>
+
+    <view class="empty" wx:if="{{!loading && leaderboard.length === 0}}">
+      <text>暂无排行数据</text>
+    </view>
+
+    <view class="more-btn" bindtap="goToLeaderboard">
+      <text>查看完整排行榜 ></text>
+    </view>
+  </view>
+
+  <view class="badge-section">
+    <view class="badge-header">
+      <text class="badge-title">成就徽章</text>
+      <text class="badge-more" bindtap="onBadgeMore">全部 ></text>
+    </view>
+    <scroll-view scroll-x class="badge-scroll" show-scrollbar="{{false}}">
+      <view class="badge-list">
+        <view wx:for="{{badges}}" wx:key="id" class="badge-item {{item.unlocked ? 'badge-unlocked' : 'badge-locked'}}" bindtap="onBadgeTap" data-id="{{item.id}}" data-name="{{item.name}}" data-desc="{{item.description}}" data-unlocked="{{item.unlocked}}" data-reward="{{item.coinReward}}">
+          <view class="badge-icon">{{item.icon || '🏅'}}</view>
+          <text class="badge-name">{{item.name || '解锁称号'}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="menu-section">
+    <view class="menu-item" bindtap="onStatsTap">
+      <text class="menu-icon">📊</text>
+      <text class="menu-text">学习数据</text>
+      <text class="menu-extra">查看详情</text>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="menu-item" bindtap="onHistoryTap">
+      <text class="menu-icon">📝</text>
+      <text class="menu-text">评测历史</text>
+      <text class="menu-extra">查看记录</text>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="menu-item" bindtap="onBadgeMore">
+      <text class="menu-icon">🏆</text>
+      <text class="menu-text">我的成就</text>
+      <text class="menu-extra">{{profile.badge_count || 0}}个</text>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="menu-item" bindtap="onMenuTap" data-key="wallet">
+      <text class="menu-icon">💰</text>
+      <text class="menu-text">我的钱包</text>
+      <text class="menu-extra">充值</text>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="menu-item" bindtap="onMenuTap" data-key="plan">
+      <text class="menu-icon">📅</text>
+      <text class="menu-text">学习计划</text>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="menu-item" bindtap="onMenuTap" data-key="notification">
+      <text class="menu-icon">🔔</text>
+      <text class="menu-text">消息通知</text>
+      <view wx:if="{{unreadCount > 0}}" class="menu-red-dot">{{unreadCount}}</view>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="menu-item" bindtap="onMenuTap" data-key="privacy">
+      <text class="menu-icon">🛡</text>
+      <text class="menu-text">隐私设置</text>
+      <text class="menu-arrow">></text>
+    </view>
+  </view>
+</view>
+
+<!-- 昵称设置弹窗 -->
+<view class="nickname-modal" wx:if="{{showNicknameModal}}" bindtap="closeNicknameModal">
+  <view class="nickname-modal-content" catchtap>
+    <view class="nickname-modal-title">设置昵称</view>
+    <view class="nickname-modal-options">
+      <view class="nickname-option" bindtap="onUseWechatNickname">
+        <text class="option-icon">👤</text>
+        <text class="option-text">使用微信昵称</text>
+      </view>
+      <view class="nickname-option" bindtap="onCustomNickname">
+        <text class="option-icon">✏️</text>
+        <text class="option-text">自定义昵称</text>
+      </view>
+    </view>
+    <view class="nickname-modal-cancel" bindtap="closeNicknameModal">取消</view>
+  </view>
+</view>
+
+<!-- 微信昵称选择弹窗 -->
+<view class="nickname-modal" wx:if="{{showWechatNicknameModal}}" bindtap="closeWechatNicknameModal">
+  <view class="nickname-modal-content" catchtap>
+    <view class="nickname-modal-title">选择微信昵称</view>
+    <view class="wechat-nickname-hint">点击下方输入框，选择"使用微信昵称"</view>
+    <input class="nickname-input-modal wechat" type="nickname" placeholder="点击获取微信昵称" bindchange="onWechatNicknameChange" />
+    <view class="nickname-modal-buttons">
+      <view class="nickname-modal-btn cancel" bindtap="closeWechatNicknameModal">取消</view>
+      <view class="nickname-modal-btn confirm" bindtap="confirmWechatNickname">确定</view>
+    </view>
+  </view>
+</view>
+
+<!-- 自定义昵称输入弹窗 -->
+<view class="nickname-modal" wx:if="{{showCustomNicknameModal}}" bindtap="closeCustomNicknameModal">
+  <view class="nickname-modal-content" catchtap>
+    <view class="nickname-modal-title">自定义昵称</view>
+    <input class="nickname-input-modal" type="text" placeholder="请输入昵称(2-12字)" value="{{customNickname}}" bindinput="onCustomNicknameInput" maxlength="12" />
+    <view class="nickname-modal-buttons">
+      <view class="nickname-modal-btn cancel" bindtap="closeCustomNicknameModal">取消</view>
+      <view class="nickname-modal-btn confirm" bindtap="confirmCustomNickname">确定</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,223 @@
+.container {
+  padding: 30rpx;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  min-height: 100vh;
+}
+
+.header {
+  text-align: center;
+  padding: 40rpx 0 20rpx;
+}
+
+.title {
+  font-size: 44rpx;
+  font-weight: bold;
+  color: #fff;
+  display: block;
+}
+
+.subtitle {
+  font-size: 28rpx;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 10rpx;
+  display: block;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40rpx;
+  margin: 30rpx 0;
+  padding: 30rpx;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 20rpx;
+}
+
+.summary-ring {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffd700 0%, #ffb347 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10rpx 30rpx rgba(255, 215, 0, 0.3);
+}
+
+.ring-count {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #1a1a2e;
+}
+
+.ring-label {
+  font-size: 22rpx;
+  color: rgba(26, 26, 46, 0.7);
+}
+
+.summary-info {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.summary-item {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.summary-icon {
+  font-size: 28rpx;
+}
+
+.summary-value {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #ffd700;
+}
+
+.summary-desc {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.category-section {
+  margin-bottom: 30rpx;
+}
+
+.category-header {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-bottom: 16rpx;
+  padding: 0 10rpx;
+}
+
+.category-icon {
+  font-size: 32rpx;
+}
+
+.category-name {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: rgba(255, 255, 255, 0.9);
+  flex: 1;
+}
+
+.category-count {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.achievement-item {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 12rpx;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.achievement-item.unlocked {
+  background: rgba(255, 215, 0, 0.12);
+  border: 1rpx solid rgba(255, 215, 0, 0.25);
+}
+
+.achievement-item.locked {
+  opacity: 0.75;
+}
+
+.achievement-icon {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.icon-emoji {
+  font-size: 36rpx;
+}
+
+.achievement-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.achievement-name {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 6rpx;
+}
+
+.achievement-name.name-unlocked {
+  color: #ffd700;
+}
+
+.achievement-desc {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 8rpx;
+}
+
+.progress-bar {
+  height: 14rpx;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 7rpx;
+  overflow: hidden;
+  position: relative;
+  margin-top: 8rpx;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ffd700, #ffb347);
+  border-radius: 7rpx;
+  transition: width 0.3s ease;
+}
+
+.progress-bar .progress-text {
+  position: absolute;
+  right: 8rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18rpx;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.unlock-time {
+  font-size: 22rpx;
+  color: rgba(255, 215, 0, 0.7);
+  margin-top: 6rpx;
+}
+
+.reward {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  flex-shrink: 0;
+}
+
+.coin-icon {
+  font-size: 26rpx;
+}
+
+.coin-value {
+  font-size: 24rpx;
+  color: #ffd700;
+  font-weight: bold;
+}
+
+.loading, .empty {
+  text-align: center;
+  padding: 100rpx 0;
+  color: rgba(255, 255, 255, 0.5);
+}

@@ -1,0 +1,24 @@
+<view class="container">
+  <view class="header">
+    <view class="back-btn" bindtap="onBack">← 返回</view>
+  </view>
+
+  <view class="content">
+    <view class="video-container">
+      <video 
+        class="video-player"
+        src="{{videoUrl}}"
+        poster="{{posterUrl}}"
+        controls="{{true}}"
+        show-center-play-btn="{{true}}"
+        enable-progress-gesture="{{true}}"
+        autoplay="{{true}}"
+        object-fit="contain"
+      ></video>
+    </view>
+
+    <view class="video-info">
+      <view class="video-title">{{title}}</view>
+    </view>
+  </view>
+</view>

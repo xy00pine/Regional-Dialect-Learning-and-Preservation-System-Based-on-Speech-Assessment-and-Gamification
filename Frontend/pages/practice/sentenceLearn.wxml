@@ -1,0 +1,220 @@
+<view class="container">
+  <view class="header">
+    <view class="back-btn" bindtap="onBack">← 返回</view>
+    <view class="variant-selector" wx:if="{{showVariantPicker}}">
+      <picker mode="selector" range="{{variantOptions}}" range-key="label" value="{{variantIndex}}" bindchange="onVariantChange">
+        <view class="picker-btn">{{variantOptions[variantIndex].label}} ▼</view>
+      </picker>
+    </view>
+    <view class="progress-info">
+      <text>已学习：{{progress.learned}}/{{progress.total}}</text>
+      <text class="percentage">{{progress.percentage}}%</text>
+    </view>
+  </view>
+
+  <view class="content" wx:if="{{currentSentence}}">
+    <view class="video-container">
+      <video 
+        id="standardVideo"
+        class="video-player"
+        src="{{currentSentence.videoUrl}}"
+        autoplay="{{true}}"
+        controls="{{true}}"
+        show-center-play-btn="{{true}}"
+        enable-progress-gesture="{{true}}"
+      ></video>
+    </view>
+
+    <view class="sentence-info">
+      <view class="sentence-title">{{currentSentence.sentenceTitle}}</view>
+      <view class="ipa-text" wx:if="{{currentSentence.ipaText}}">
+        <view class="ipa-label">音标：</view>
+        <view class="ipa-content">{{currentSentence.ipaText}}</view>
+      </view>
+      <view class="evaluation-score" wx:if="{{currentSentence.evaluationScore > 0}}">
+        评测分数：{{currentSentence.evaluationScore}}分
+      </view>
+      <view class="learned-status" wx:if="{{currentSentence.learned}}">
+        ✓ 已学习
+      </view>
+    </view>
+
+    <view class="navigation">
+      <button class="btn btn-nav" bindtap="prevSentence" disabled="{{currentIndex === 0}}">
+        上一个
+      </button>
+      <view class="page-info">{{currentIndex + 1}} / {{sentences.length}}</view>
+      <button class="btn btn-nav" bindtap="nextSentence" disabled="{{currentIndex >= sentences.length - 1}}">
+        下一个
+      </button>
+    </view>
+
+    <view class="recording-section">
+      <view class="recording-controls">
+        <button 
+          class="btn btn-record {{isRecording ? 'recording' : ''}}" 
+          bindtap="{{isRecording ? 'stopRecording' : 'startRecording'}}"
+        >
+          {{isRecording ? '停止录音 (' + recordingDuration + 's)' : '开始录音'}}
+        </button>
+        
+        <view class="evaluation-progress" wx:if="{{isEvaluating}}">
+          <view class="progress-bar">
+            <view class="progress-fill" style="width: {{evaluationProgress}}%"></view>
+          </view>
+          <text>评测中... {{evaluationProgress}}%</text>
+        </view>
+        
+        <button 
+          class="btn btn-submit" 
+          bindtap="submitEvaluation"
+          disabled="{{!hasRecorded || isEvaluating}}"
+          wx:if="{{hasRecorded && !evaluationResult}}"
+        >
+          {{isEvaluating ? '评测中...' : '提交评测'}}
+        </button>
+        
+        <button 
+          class="btn btn-reset" 
+          bindtap="resetRecording"
+          wx:if="{{hasRecorded && !evaluationResult}}"
+        >
+          重新录音
+        </button>
+      </view>
+
+      <view class="evaluation-result" wx:if="{{evaluationResult}}">
+        <view class="enhance-banner" wx:if="{{evaluationResult}}">
+          <button 
+            class="btn btn-enhance btn-enhance-ready" 
+            bindtap="showEnhancedResult"
+            wx:if="{{enhancementReady && enhancedResult}}"
+          >
+            🤖 AI详细评测已就绪
+          </button>
+          <button 
+            class="btn btn-enhance btn-enhance-pending" 
+            disabled
+            wx:elif="{{enhancementPolling}}"
+          >
+            ⏳ AI详细评测准备中...
+          </button>
+        </view>
+        <view class="grade-display {{evaluationResult.grade}}">
+          <text class="grade-letter">{{evaluationResult.grade}}</text>
+          <text class="grade-label">等级</text>
+        </view>
+        <view class="score-detail">
+          <view class="detail-item">
+            <text class="detail-label">发音准确度</text>
+            <text class="detail-value">{{evaluationResult.acousticScore != null ? evaluationResult.acousticScore : (evaluationResult.mfccScore != null ? evaluationResult.mfccScore : evaluationResult.score)}}分</text>
+          </view>
+          <view class="detail-item" wx:if="{{evaluationResult.textAccuracyScore != null && evaluationResult.textAccuracyScore !== ''}}">
+            <text class="detail-label">内容准确度</text>
+            <text class="detail-value">{{evaluationResult.textAccuracyScore}}分</text>
+          </view>
+          <view class="detail-item" wx:if="{{evaluationResult.semanticScore != null && evaluationResult.semanticScore !== ''}}">
+            <text class="detail-label">语义匹配度</text>
+            <text class="detail-value">{{evaluationResult.semanticScore}}分</text>
+          </view>
+          <view class="detail-item" wx:if="{{evaluationResult.f0Score != null}}">
+            <text class="detail-label">声调准确度</text>
+            <text class="detail-value">{{evaluationResult.f0Score}}分</text>
+          </view>
+          <view class="detail-item" wx:if="{{evaluationResult.fluencyScore != null && evaluationResult.fluencyScore > 0}}">
+            <text class="detail-label">流利度</text>
+            <text class="detail-value">{{evaluationResult.fluencyScore}}分</text>
+          </view>
+        </view>
+        <view class="recognized-text" wx:if="{{evaluationResult.recognizedText}}">
+          <text class="recognized-label">识别结果：</text>
+          <text class="recognized-content">{{evaluationResult.recognizedText}}</text>
+        </view>
+        <view class="semantic-feedback" wx:if="{{evaluationResult.semanticFeedback}}">
+          <text class="semantic-icon">🤖</text>
+          <text class="semantic-text">{{evaluationResult.semanticFeedback}}</text>
+        </view>
+        <view class="dialect-word-badge" wx:if="{{evaluationResult.usedDialectWord}}">
+          <text>🌟 使用了方言特色用词</text>
+        </view>
+        <view class="exp-earned">+{{evaluationResult.expEarned || evaluationResult.coinEarned}} 经验</view>
+        <view class="feedback">{{evaluationResult.feedback}}</view>
+        <view class="review-suggestions" wx:if="{{evaluationResult.reviewSuggestions && evaluationResult.reviewSuggestions.length > 0}}">
+          <view class="suggestions-title">📋 复习建议</view>
+          <view class="suggestion-item" wx:for="{{evaluationResult.reviewSuggestions}}" wx:key="index">
+            <text class="suggestion-dot">•</text>
+            <text class="suggestion-text">{{item}}</text>
+          </view>
+        </view>
+        <view class="dialect-feature" wx:if="{{evaluationResult.dialectFeature}}">
+          <text class="feature-icon">💡</text>
+          <text class="feature-text">{{evaluationResult.dialectFeature}}</text>
+        </view>
+        <view class="phoneme-feedback" wx:if="{{evaluationResult.phonemeFeedbacks && evaluationResult.phonemeFeedbacks.length > 0}}">
+          <view class="feedback-title">改进建议：</view>
+          <view class="feedback-item" wx:for="{{evaluationResult.phonemeFeedbacks}}" wx:key="index">
+            <view class="phoneme-header">
+              <text class="phoneme-index">第{{item.index + 1}}字</text>
+              <text class="phoneme-text">{{item.phoneme}}</text>
+            </view>
+            <view class="phoneme-details" wx:if="{{item.targetToneName}}">
+              <text class="tone-label">目标声调：</text>
+              <text class="tone-value">{{item.targetToneName}}</text>
+            </view>
+            <view class="phoneme-suggestion" wx:if="{{item.suggestion}}">
+              <text class="suggestion-icon">⚠️</text>
+              <text>{{item.suggestion}}</text>
+            </view>
+            <view class="pronunciation-tip" wx:if="{{item.pronunciationTip}}">
+              <text class="tip-icon">🎯</text>
+              <text>{{item.pronunciationTip}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="coin-earned" wx:if="{{evaluationResult.coinEarned > 0}}">
+          获得 {{evaluationResult.coinEarned}} 方言币
+        </view>
+        <view class="history-info" wx:if="{{evaluationResult.attemptCount > 0}}">
+          <view class="history-item">
+            <text class="history-label">练习次数</text>
+            <text class="history-value">{{evaluationResult.attemptCount}}次</text>
+          </view>
+          <view class="history-item" wx:if="{{evaluationResult.bestScore}}">
+            <text class="history-label">最高分</text>
+            <text class="history-value">{{evaluationResult.bestScore}}分</text>
+          </view>
+          <view class="history-item improvement" wx:if="{{evaluationResult.improvementRate > 0}}">
+            <text class="history-label">进步</text>
+            <text class="history-value">+{{evaluationResult.improvementRate}}%</text>
+          </view>
+        </view>
+        <view class="practice-tip" wx:if="{{evaluationResult.attemptCount >= 2 && evaluationResult.score < 60}}">
+          <text class="tip-icon">💡</text>
+          <text class="tip-text">建议多听示范音，模仿发音</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="actions">
+      <button 
+        class="btn btn-learn" 
+        bindtap="markAsLearned" 
+        wx:if="{{!currentSentence.learned}}"
+        disabled="{{!evaluationResult || !evaluationResult.passed}}"
+      >
+        标记为已学习
+      </button>
+      <button class="btn btn-learned" disabled wx:else>
+        已学习
+      </button>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{!loading && sentences.length === 0}}">
+    <text>暂无例句数据</text>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+</view>

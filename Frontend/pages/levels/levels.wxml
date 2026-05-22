@@ -1,0 +1,86 @@
+<!-- 学习进度地图页：顶部栏 + 方言地图 + 竖直路线 + 圆形节点 -->
+<view class="container">
+  <!-- 顶部栏：头像 + 语言标签 | 火 + 金币 -->
+  <view class="top-bar">
+    <view class="top-left">
+      <image class="avatar" src="/images/default-avatar.png" mode="aspectFill" />
+      <picker mode="selector" range="{{dialectNames}}" value="{{dialectIndex}}" bindchange="onDialectChange">
+        <view class="lang-tag-wrap">
+          <text class="lang-tag">{{dialectNames[dialectIndex]}}</text>
+          <text class="lang-arrow">▼</text>
+        </view>
+      </picker>
+    </view>
+    <view class="top-right">
+      <view class="point-item">
+        <text class="icon-fire">🔥</text>
+        <text class="point-num">{{fireCount}}</text>
+      </view>
+      <view class="point-item">
+        <text class="icon-coin">🪙</text>
+        <text class="point-num">{{coin}}</text>
+      </view>
+      <view class="placeholder-dots">
+        <view class="dot"></view>
+        <view class="dot"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 方言地图 -->
+  <dialect-map 
+    dialect="{{currentDialect}}" 
+    regionProgress="{{regionProgress}}"
+    height="{{mapHeight}}"
+    bind:regionTap="onRegionTap"
+  ></dialect-map>
+
+  <!-- 难度筛选 -->
+  <view class="difficulty-bar">
+    <view 
+      wx:for="{{difficultyOptions}}" 
+      wx:key="value" 
+      class="diff-tag {{difficultyFilter === item.value ? 'diff-active' : ''}}" 
+      bindtap="onDifficultyTap" 
+      data-value="{{item.value}}"
+    >{{item.label}}</view>
+  </view>
+
+  <!-- 主体：竖直地图 -->
+  <view wx:if="{{loading}}" class="tip">加载中...</view>
+  <view wx:elif="{{levels.length === 0}}" class="tip">暂无关卡</view>
+
+  <view wx:else class="map-wrap">
+    <!-- 竖直路线（虚线） -->
+    <view class="map-line"></view>
+
+    <!-- 节点列表 -->
+    <view class="map-nodes">
+      <view
+        wx:for="{{levels}}"
+        wx:key="id"
+        class="node-wrap {{item._nodeState}}"
+        data-level="{{item}}"
+        bindtap="onTapLevel"
+      >
+        <!-- 节点圆 + 图标 -->
+        <view class="node-dot node-dot-{{item._nodeState}}">
+          <text wx:if="{{item._nodeState === 'completed'}}" class="node-icon">✓</text>
+          <text wx:elif="{{item._nodeState === 'current'}}" class="node-icon">★</text>
+          <text wx:elif="{{item._nodeState === 'locked'}}" class="node-icon">🔒</text>
+        </view>
+
+        <!-- 当前关卡：从这里开始按钮 -->
+        <view wx:if="{{item._nodeState === 'current'}}" class="node-actions">
+          <button class="btn-start" catchtap="onStartHere" data-level="{{item}}">从这里开始</button>
+        </view>
+
+        <!-- 关卡名称 + 简介 -->
+        <view class="node-label">
+          <text class="node-name">{{item.title}}</text>
+          <text class="node-summary">{{item.summary || item.dialectText || ''}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

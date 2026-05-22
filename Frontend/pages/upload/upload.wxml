@@ -1,0 +1,30 @@
+<view class="container">
+  <view class="header">
+    <text class="title">{{title}}</text>
+    <text class="script">{{scriptText}}</text>
+  </view>
+
+  <view class="select-section">
+    <button type="default" bindtap="onChooseAudio">
+      {{audioPath ? '重新选择音频' : '选择作品音频'}}
+    </button>
+    <text class="path" wx:if="{{audioPath}}">已选择：{{audioPath}}</text>
+  </view>
+
+  <view class="submit-section">
+    <button
+      type="primary"
+      bindtap="onSubmit"
+      loading="{{submitting}}"
+      disabled="{{!audioTempPath}}"
+    >
+      提交作品
+    </button>
+  </view>
+
+  <view class="result-section" wx:if="{{hasResult}}">
+    <text class="msg">{{resultMessage}}</text>
+    <text class="coin">获得方言币：{{coinEarned}}，当前余额：{{currentCoin}}</text>
+  </view>
+</view>
+

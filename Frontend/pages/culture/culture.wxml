@@ -1,0 +1,123 @@
+<view class="container">
+  <view class="header">
+    <view class="title">本地风情与文化概览</view>
+    <picker mode="selector" range="{{dialectNames}}" value="{{dialectIndex}}" bindchange="onDialectChange" class="dialect-picker">
+      <view class="picker-text">{{dialectNames[dialectIndex]}} ▼</view>
+    </picker>
+    <view class="coin-display">
+      <text class="coin-icon">💰</text>
+      <text class="coin-value">{{progress.currentCoin}}</text>
+      <text class="coin-label">方言币</text>
+    </view>
+    <view class="progress-bar">
+      <view class="progress-fill" style="width: {{progress.unlockedCount / progress.total * 100}}%"></view>
+    </view>
+    <view class="progress-text">
+      <text>已解锁：{{progress.unlockedCount + progress.freeCount}}/{{progress.total}}</text>
+    </view>
+  </view>
+
+  <view class="content">
+    <view class="section" wx:for="{{categories}}" wx:key="index" wx:for-item="category">
+      <view class="section-title">{{category}}</view>
+      <view class="culture-grid">
+        <view 
+          class="culture-item {{item.canWatch ? 'unlocked' : 'locked'}}"
+          wx:for="{{cultures}}"
+          wx:key="id"
+          wx:if="{{item.category === category}}"
+          data-culture="{{item}}"
+          bindtap="onTapCulture"
+        >
+          <view class="culture-cover">
+            <block wx:if="{{item.canWatch}}">
+              <image 
+                wx:if="{{item.coverUrl}}"
+                class="cover-image"
+                src="{{item.coverUrl}}"
+                mode="aspectFill"
+              ></image>
+              <view wx:else class="default-cover">
+                <text class="video-icon">🎬</text>
+              </view>
+              <view class="play-overlay">
+                <view class="play-button-large"></view>
+              </view>
+            </block>
+            <view wx:else class="lock-icon">🔒</view>
+          </view>
+          <view class="culture-info">
+            <view class="culture-title">{{item.title}}</view>
+            <view class="culture-status">{{item.canWatch ? '可观看' : '需5币解锁'}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="unlock-section">
+      <button class="learn-btn" bindtap="onGoLearn">
+        去学习例句赚币
+      </button>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{!loading && cultures.length === 0}}">
+    <text>暂无文化视频数据</text>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+
+  <view class="modal-mask" wx:if="{{showConfirmModal}}" bindtap="onCancelUnlock">
+    <view class="modal-content" catchtap>
+      <view class="modal-title">确认解锁</view>
+      <view class="modal-body">
+        <view class="confirm-info">
+          <view class="confirm-item">
+            <text class="confirm-label">视频名称：</text>
+            <text class="confirm-value">{{selectedCulture.title}}</text>
+          </view>
+          <view class="confirm-item">
+            <text class="confirm-label">消耗方言币：</text>
+            <text class="confirm-value coin-cost">5 个</text>
+          </view>
+          <view class="confirm-item">
+            <text class="confirm-label">当前余额：</text>
+            <text class="confirm-value">{{progress.currentCoin}} 个</text>
+          </view>
+          <view class="confirm-item">
+            <text class="confirm-label">解锁后余额：</text>
+            <text class="confirm-value">{{progress.currentCoin - 5}} 个</text>
+          </view>
+        </view>
+      </view>
+      <view class="modal-actions">
+        <button class="modal-btn cancel" bindtap="onCancelUnlock">取消</button>
+        <button class="modal-btn confirm" bindtap="onConfirmUnlock">确认解锁</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="modal-mask" wx:if="{{showUnlockModal}}" bindtap="onCloseUnlockModal">
+    <view class="modal-content" catchtap>
+      <view class="modal-title">🎉 恭喜解锁！</view>
+      <view class="modal-body">
+        <view class="unlock-culture" wx:if="{{unlockData.culture}}">
+          <view class="culture-icon">🎬</view>
+          <view class="culture-name">{{unlockData.culture.title}}</view>
+          <view class="culture-category">{{unlockData.culture.category}}</view>
+        </view>
+        <view class="unlock-message">{{unlockData.message}}</view>
+        <view class="remaining-coin">
+          <text class="coin-icon">💰</text>
+          <text>剩余方言币：{{unlockData.remainingCoin}} 个</text>
+        </view>
+      </view>
+      <view class="modal-actions">
+        <button class="modal-btn cancel" bindtap="onCloseUnlockModal">继续探索</button>
+        <button class="modal-btn confirm" bindtap="onWatchUnlocked">立即观看</button>
+      </view>
+    </view>
+  </view>
+</view>

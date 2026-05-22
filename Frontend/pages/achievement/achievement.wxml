@@ -1,0 +1,66 @@
+<view class="container">
+  <view class="header">
+    <text class="title">我的成就</text>
+    <text class="subtitle">已解锁 {{totalUnlocked}}/{{totalAchievements}}</text>
+  </view>
+
+  <view class="summary">
+    <view class="summary-ring">
+      <text class="ring-count">{{totalUnlocked}}</text>
+      <text class="ring-label">已解锁</text>
+    </view>
+    <view class="summary-info">
+      <view class="summary-item">
+        <text class="summary-icon">🪙</text>
+        <text class="summary-value">{{totalCoinReward}}</text>
+        <text class="summary-desc">已获方言币</text>
+      </view>
+      <view class="summary-item">
+        <text class="summary-icon">📊</text>
+        <text class="summary-value">{{totalAchievements}}</text>
+        <text class="summary-desc">总成就数</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="category-section" wx:for="{{categories}}" wx:key="key" wx:if="{{categorized[item.key] && categorized[item.key].length > 0}}">
+    <view class="category-header">
+      <text class="category-icon">{{item.icon}}</text>
+      <text class="category-name">{{item.name}}</text>
+      <text class="category-count">{{categoryUnlocked[item.key]}}/{{categorized[item.key].length}}</text>
+    </view>
+
+    <view class="achievement-item {{a.unlocked ? 'unlocked' : 'locked'}}" wx:for="{{categorized[item.key]}}" wx:for-item="a" wx:key="id">
+      <view class="achievement-icon">
+        <text class="icon-emoji">{{a.unlocked ? '🏆' : '🔒'}}</text>
+      </view>
+      
+      <view class="achievement-info">
+        <view class="achievement-name {{a.unlocked ? 'name-unlocked' : ''}}">{{a.name}}</view>
+        <view class="achievement-desc">{{a.description}}</view>
+        
+        <view class="progress-bar" wx:if="{{!a.unlocked && a.targetProgress > 1}}">
+          <view class="progress-fill" style="width: {{a.targetProgress ? (a.progress || 0) / a.targetProgress * 100 : 0}}%"></view>
+          <text class="progress-text">{{a.progress || 0}}/{{a.targetProgress}}</text>
+        </view>
+        
+        <view class="unlock-time" wx:if="{{a.unlocked && a.unlockedAt}}">
+          <text>✅ 解锁于 {{a.unlockedAt}}</text>
+        </view>
+      </view>
+      
+      <view class="reward" wx:if="{{a.coinReward > 0}}">
+        <text class="coin-icon">🪙</text>
+        <text class="coin-value">+{{a.coinReward}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+
+  <view class="empty" wx:if="{{!loading && achievements.length === 0}}">
+    <text>暂无成就数据</text>
+  </view>
+</view>

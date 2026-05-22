@@ -1,0 +1,72 @@
+# ========================
+# Python
+# ========================
+__pycache__/
+*.py[cod]
+*.pyc
+
+# ========================
+# 日志 & 构建产物
+# ========================
+*.log
+**/build_error*.txt
+**/build_log.txt
+**/build_output*.txt
+**/mvn_err*.txt
+**/mvn_out*.txt
+**/test_log*.txt
+temp/
+
+# ========================
+# Maven / Java 构建
+# ========================
+target/
+*.class
+*.jar
+*.war
+
+# ========================
+# IDE & 编辑器
+# ========================
+.idea/
+*.iml
+.vscode/
+.trae/
+
+# ========================
+# 敏感配置（含 API 密钥、数据库密码、微信 AppSecret）
+# ========================
+Backend/src/main/resources/application-dev.yml
+Backend/src/main/resources/application-prod.yml
+Backend/src/main/resources/application.yml
+
+# ========================
+# 工具 & 压测（非项目源码）
+# ========================
+tools/
+
+# ========================
+# 论文 & 文献（非代码、有版权风险）
+# ========================
+毕业论文文献/
+lunwen/
+thesis_unpacked/
+unpacked_thesis/
+unpacked_thesis2/
+unpacked_standard/
+
+# ========================
+# 文档 & 非核心
+# ========================
+docs/
+
+# ========================
+# SQL 备份（可能含用户数据）
+# ========================
+sql/
+
+# ========================
+# 系统文件
+# ========================
+.DS_Store
+Thumbs.db

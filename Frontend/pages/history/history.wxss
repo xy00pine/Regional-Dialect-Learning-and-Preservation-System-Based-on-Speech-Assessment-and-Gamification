@@ -1,0 +1,27 @@
+.container { padding: 0 20rpx 20rpx; background: #f5f7fa; min-height: 100vh; }
+.header { display: flex; justify-content: space-between; align-items: center; padding: 30rpx 10rpx 20rpx; }
+.title { font-size: 36rpx; font-weight: 700; color: #333; }
+.review-btn { background: #667eea; color: #fff; padding: 10rpx 24rpx; border-radius: 30rpx; font-size: 24rpx; }
+.tabs { display: flex; gap: 16rpx; padding: 0 10rpx 24rpx; }
+.tab { padding: 10rpx 28rpx; border-radius: 30rpx; font-size: 24rpx; background: #fff; color: #666; border: 1rpx solid #e8e8e8; }
+.tab.active { background: #667eea; color: #fff; border-color: #667eea; }
+.history-list { }
+.empty { text-align: center; padding: 120rpx 0; }
+.empty-icon { font-size: 80rpx; display: block; margin-bottom: 16rpx; }
+.empty-text { font-size: 30rpx; color: #999; display: block; margin-bottom: 8rpx; }
+.empty-hint { font-size: 24rpx; color: #ccc; }
+.history-item { display: flex; align-items: center; background: #fff; border-radius: 16rpx; padding: 24rpx; margin-bottom: 16rpx; box-shadow: 0 2rpx 8rpx rgba(0,0,0,.04); }
+.item-left { margin-right: 24rpx; }
+.score-circle { width: 96rpx; height: 96rpx; border-radius: 50%; border: 4rpx solid; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.score-num { font-size: 32rpx; font-weight: 700; line-height: 1.1; }
+.score-label { font-size: 20rpx; color: #999; }
+.item-center { flex: 1; min-width: 0; }
+.item-title { font-size: 28rpx; color: #333; font-weight: 500; margin-bottom: 8rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-meta { display: flex; align-items: center; gap: 12rpx; margin-bottom: 6rpx; }
+.meta-tag { font-size: 20rpx; padding: 2rpx 12rpx; border-radius: 8rpx; background: #f0f2ff; color: #667eea; }
+.meta-time { font-size: 22rpx; color: #bbb; }
+.item-scores { display: flex; gap: 20rpx; font-size: 22rpx; color: #999; }
+.item-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8rpx; }
+.coin-earned { font-size: 22rpx; color: #fa8c16; font-weight: 500; }
+.arrow { font-size: 32rpx; color: #ccc; }
+.loading { text-align: center; padding: 80rpx 0; color: #999; font-size: 26rpx; }

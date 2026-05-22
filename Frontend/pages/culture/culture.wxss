@@ -1,0 +1,374 @@
+.container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20rpx;
+}
+
+.header {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+}
+
+.title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20rpx;
+  text-align: center;
+}
+
+.coin-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20rpx;
+  padding: 15rpx 30rpx;
+  background: linear-gradient(135deg, #ffd700 0%, #ffaa00 100%);
+  border-radius: 30rpx;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.coin-icon {
+  font-size: 32rpx;
+  margin-right: 10rpx;
+}
+
+.coin-value {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #fff;
+  margin-right: 10rpx;
+}
+
+.coin-label {
+  font-size: 24rpx;
+  color: #fff;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 12rpx;
+  background: #f0f0f0;
+  border-radius: 6rpx;
+  overflow: hidden;
+  margin-bottom: 15rpx;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  transition: width 0.3s ease;
+}
+
+.progress-text {
+  text-align: center;
+  font-size: 26rpx;
+  color: #999;
+}
+
+.content {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20rpx;
+  padding: 30rpx;
+}
+
+.section {
+  margin-bottom: 40rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20rpx;
+  padding-left: 20rpx;
+  border-left: 6rpx solid #667eea;
+}
+
+.culture-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx;
+}
+
+.culture-item {
+  background: #f8f8f8;
+  border-radius: 15rpx;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.culture-item.unlocked {
+  background: white;
+  box-shadow: 0 4rpx 12rpx rgba(102, 126, 234, 0.15);
+}
+
+.culture-item.locked {
+  opacity: 0.7;
+}
+
+.culture-cover {
+  width: 100%;
+  height: 300rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.cover-video {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cover-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.default-cover {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.video-icon {
+  font-size: 60rpx;
+}
+
+.play-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.play-button-large {
+  width: 0;
+  height: 0;
+  border-left: 40rpx solid white;
+  border-top: 24rpx solid transparent;
+  border-bottom: 24rpx solid transparent;
+  margin-left: 10rpx;
+  filter: drop-shadow(0 4rpx 8rpx rgba(0, 0, 0, 0.3));
+}
+
+.lock-icon {
+  font-size: 60rpx;
+}
+
+.culture-info {
+  padding: 20rpx;
+}
+
+.culture-title {
+  font-size: 26rpx;
+  color: #333;
+  margin-bottom: 10rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.culture-status {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.culture-item.unlocked .culture-status {
+  color: #52c41a;
+}
+
+.unlock-section {
+  margin-top: 40rpx;
+  padding: 30rpx;
+  background: #f8f8f8;
+  border-radius: 15rpx;
+  text-align: center;
+}
+
+.unlock-tip {
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 20rpx;
+}
+
+.unlock-btn, .learn-btn {
+  width: 100%;
+  height: 80rpx;
+  border-radius: 40rpx;
+  font-size: 30rpx;
+  font-weight: 500;
+  margin-top: 20rpx;
+}
+
+.unlock-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.learn-btn {
+  background: white;
+  color: #667eea;
+  border: 2rpx solid #667eea;
+}
+
+.empty, .loading {
+  text-align: center;
+  padding: 100rpx 0;
+  color: #999;
+  font-size: 28rpx;
+}
+
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  width: 600rpx;
+  background: white;
+  border-radius: 20rpx;
+  overflow: hidden;
+}
+
+.modal-title {
+  padding: 40rpx;
+  text-align: center;
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.modal-body {
+  padding: 40rpx;
+}
+
+.unlock-culture {
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.culture-icon {
+  font-size: 80rpx;
+  margin-bottom: 20rpx;
+}
+
+.culture-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 10rpx;
+}
+
+.culture-category {
+  font-size: 26rpx;
+  color: #999;
+}
+
+.unlock-message {
+  text-align: center;
+  font-size: 28rpx;
+  color: #666;
+}
+
+.confirm-info {
+  padding: 20rpx;
+}
+
+.confirm-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.confirm-item:last-child {
+  border-bottom: none;
+}
+
+.confirm-label {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.confirm-value {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.coin-cost {
+  color: #ff6b6b;
+  font-weight: 600;
+}
+
+.remaining-coin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 30rpx;
+  padding: 20rpx;
+  background: #f8f8f8;
+  border-radius: 10rpx;
+  font-size: 28rpx;
+  color: #666;
+}
+
+.remaining-coin .coin-icon {
+  margin-right: 10rpx;
+}
+
+.modal-actions {
+  display: flex;
+  border-top: 1rpx solid #eee;
+}
+
+.modal-btn {
+  flex: 1;
+  height: 100rpx;
+  line-height: 100rpx;
+  text-align: center;
+  font-size: 30rpx;
+  border-radius: 0;
+  border: none;
+}
+
+.modal-btn.cancel {
+  color: #999;
+  background: white;
+  border-right: 1rpx solid #eee;
+}
+
+.modal-btn.confirm {
+  color: #667eea;
+  background: white;
+  font-weight: 600;
+}

@@ -1,0 +1,78 @@
+<view class="dialect-map-container">
+  <view class="map-header">
+    <text class="map-title">{{mapTitle}}</text>
+    <view class="map-header-actions">
+      <view class="locate-btn" bindtap="onLocateMe">
+        <text class="locate-icon">📍</text>
+      </view>
+      <view class="map-legend">
+        <view class="legend-item">
+          <view class="legend-color learned"></view>
+          <text>已学习</text>
+        </view>
+        <view class="legend-item">
+          <view class="legend-color available"></view>
+          <text>可学习</text>
+        </view>
+        <view class="legend-item">
+          <view class="legend-color nodata"></view>
+          <text>暂无数据</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="map-wrapper" style="height: {{height}}px;">
+    <map
+      id="dialectMap"
+      class="dialect-map"
+      latitude="{{latitude}}"
+      longitude="{{longitude}}"
+      scale="{{scale}}"
+      setting="{{mapSetting}}"
+      circles="{{circles}}"
+      markers="{{markers}}"
+      show-location="{{false}}"
+      bindmarkertap="onMarkerTap"
+      bindtap="onMapTap"
+    ></map>
+
+    <view class="loading-mask" wx:if="{{loading}}">
+      <text>加载地图中...</text>
+    </view>
+
+    <view class="region-callout" wx:if="{{showCallout}}" catchtap="">
+      <view class="callout-header">
+        <text class="callout-title">{{calloutData.regionName}}</text>
+        <view class="callout-close" bindtap="onCalloutClose">✕</view>
+      </view>
+      <view class="callout-body" wx:if="{{calloutData.hasData}}">
+        <view class="callout-info-row" wx:if="{{calloutData.dialectArea}}">
+          <text class="callout-label">方言分区</text>
+          <text class="callout-value">{{calloutData.dialectArea}}</text>
+        </view>
+        <view class="callout-info-row">
+          <text class="callout-label">学习进度</text>
+          <view class="callout-progress-bar">
+            <view class="callout-progress-fill" style="width: {{calloutData.progress}}%;"></view>
+          </view>
+          <text class="callout-progress-text">{{calloutData.progress}}%</text>
+        </view>
+        <view class="callout-info-row">
+          <text class="callout-label">状态</text>
+          <text class="callout-status {{calloutData.learned ? 'status-learned' : 'status-unlearn'}}">{{calloutData.learned ? '已学习' : '未学习'}}</text>
+        </view>
+      </view>
+      <view class="callout-body" wx:else>
+        <view class="callout-nodata">
+          <text class="nodata-icon">🔒</text>
+          <text class="nodata-text">该地区暂无学习数据</text>
+          <text class="nodata-hint">更多方言变体持续更新中</text>
+        </view>
+      </view>
+      <view class="callout-footer" wx:if="{{calloutData.hasData}}">
+        <button class="callout-btn" bindtap="onCalloutLearn">{{calloutData.learned ? '继续学习' : '开始学习'}}</button>
+      </view>
+    </view>
+  </view>
+</view>

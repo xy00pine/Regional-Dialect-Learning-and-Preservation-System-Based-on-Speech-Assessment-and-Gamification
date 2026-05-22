@@ -1,0 +1,92 @@
+<view class="container">
+  <view class="header-blue">
+    <text class="title">趣味练习场</text>
+    <text class="subtitle">在游戏中掌握方言精髓</text>
+  </view>
+
+  <view class="stats-card">
+    <view class="stat-item">
+      <text class="stat-value">{{stats.totalWins}}场</text>
+      <text class="stat-label">累计获胜</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value">{{stats.maxStreak}}次</text>
+      <text class="stat-label">最高连胜</text>
+    </view>
+  </view>
+
+  <view class="leaderboard-section compact">
+    <view class="leaderboard-header">
+      <text class="section-title">排行榜</text>
+      <view class="tabs">
+        <view class="tab {{activeTab === 'weekly' ? 'active' : ''}}" data-tab="weekly" bindtap="switchTab">本周</view>
+        <view class="tab {{activeTab === 'total' ? 'active' : ''}}" data-tab="total" bindtap="switchTab">总榜</view>
+      </view>
+    </view>
+
+    <view class="current-rank" wx:if="{{currentUserRank}}">
+      <view class="rank-info">
+        <text class="rank-label">我的排名</text>
+        <text class="rank-value">第{{currentUserRank.rank}}名</text>
+      </view>
+      <view class="rank-score">
+        <text>{{currentUserRank.totalScore}}分</text>
+        <text class="rank-count">/{{currentUserRank.challengeCount}}次</text>
+      </view>
+    </view>
+
+    <view class="leaderboard-list compact" wx:if="{{!loading && leaderboard.length > 0}}">
+      <view class="list-item {{item.isCurrentUser ? 'current' : ''}}" wx:for="{{leaderboard}}" wx:key="userId">
+        <view class="rank {{item.rank <= 3 ? 'top' : ''}}">
+          <text wx:if="{{item.rank === 1}}">🥇</text>
+          <text wx:elif="{{item.rank === 2}}">🥈</text>
+          <text wx:elif="{{item.rank === 3}}">🥉</text>
+          <text wx:else>{{item.rank}}</text>
+        </view>
+        <image class="avatar" src="{{item.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill" />
+        <view class="info">
+          <text class="nickname">{{item.nickname}}</text>
+          <text class="count">{{item.challengeCount}}次</text>
+        </view>
+        <view class="score">
+          <text class="score-num">{{item.totalScore}}</text>
+          <text class="score-unit">分</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="loading" wx:if="{{loading}}">
+      <text>加载中...</text>
+    </view>
+
+    <view class="more-btn" bindtap="goToLeaderboard">
+      <text>查看完整排行榜 ></text>
+    </view>
+  </view>
+
+  <view class="entry-section">
+    <view class="section-title">
+      <text>游戏入口</text>
+    </view>
+    <view class="entry-list">
+      <view
+        wx:for="{{entries}}"
+        wx:key="gameType"
+        class="entry-card"
+        bindtap="onTapEntry"
+        data-entry="{{item}}"
+      >
+        <view class="entry-icon entry-icon-{{item.gameType}}">{{item.icon}}</view>
+        <view class="entry-main">
+          <text class="entry-title">{{item.title}}</text>
+          <text class="entry-desc">{{item.desc}}</text>
+        </view>
+        <view class="entry-right">
+          <text wx:if="{{item.bestScore != null}}" class="entry-best">最佳: {{item.bestScore}}</text>
+          <text wx:else class="entry-arrow">></text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

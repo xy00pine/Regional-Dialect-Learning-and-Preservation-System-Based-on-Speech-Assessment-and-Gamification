@@ -1,0 +1,108 @@
+<view class="container">
+  <view wx:if="{{!isGameOver}}" class="game-container">
+    <view class="header">
+      <view class="countdown" style="color: {{countdownColor}}">
+        {{countdownText}}
+      </view>
+      <view class="score">得分: {{score}}</view>
+    </view>
+
+    <view wx:if="{{loading}}" class="loading">
+      <text>加载中...</text>
+    </view>
+
+    <view wx:else class="quiz-container">
+      <view class="question">
+        <text class="question-text">{{currentQuiz.questionText}}</text>
+      </view>
+
+      <view class="options">
+        <view
+          wx:if="{{currentQuiz.optionA}}"
+          class="option {{selectedOption === 'A' ? 'selected' : ''}} {{isAnswered && answerResult.correctAnswer === 'A' ? 'correct' : ''}} {{isAnswered && answerResult.selectedAnswer === 'A' && !answerResult.isCorrect ? 'wrong' : ''}}"
+          data-option="A"
+          bindtap="onSelectOption"
+        >
+          <text class="option-label">A</text>
+          <text class="option-text">{{currentQuiz.optionA}}</text>
+        </view>
+
+        <view
+          wx:if="{{currentQuiz.optionB}}"
+          class="option {{selectedOption === 'B' ? 'selected' : ''}} {{isAnswered && answerResult.correctAnswer === 'B' ? 'correct' : ''}} {{isAnswered && answerResult.selectedAnswer === 'B' && !answerResult.isCorrect ? 'wrong' : ''}}"
+          data-option="B"
+          bindtap="onSelectOption"
+        >
+          <text class="option-label">B</text>
+          <text class="option-text">{{currentQuiz.optionB}}</text>
+        </view>
+
+        <view
+          wx:if="{{currentQuiz.optionC}}"
+          class="option {{selectedOption === 'C' ? 'selected' : ''}} {{isAnswered && answerResult.correctAnswer === 'C' ? 'correct' : ''}} {{isAnswered && answerResult.selectedAnswer === 'C' && !answerResult.isCorrect ? 'wrong' : ''}}"
+          data-option="C"
+          bindtap="onSelectOption"
+        >
+          <text class="option-label">C</text>
+          <text class="option-text">{{currentQuiz.optionC}}</text>
+        </view>
+
+        <view
+          wx:if="{{currentQuiz.optionD}}"
+          class="option {{selectedOption === 'D' ? 'selected' : ''}} {{isAnswered && answerResult.correctAnswer === 'D' ? 'correct' : ''}} {{isAnswered && answerResult.selectedAnswer === 'D' && !answerResult.isCorrect ? 'wrong' : ''}}"
+          data-option="D"
+          bindtap="onSelectOption"
+        >
+          <text class="option-label">D</text>
+          <text class="option-text">{{currentQuiz.optionD}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{isAnswered && answerResult}}" class="result-feedback">
+        <text class="result-text {{answerResult.isCorrect ? 'correct' : 'wrong'}}">
+          {{answerResult.isCorrect ? '正确！+10分' : '错误！'}}
+        </text>
+      </view>
+
+      <view class="submit-btn">
+        <button
+          class="btn-submit {{selectedOption ? 'active' : ''}}"
+          disabled="{{!selectedOption || isAnswered}}"
+          bindtap="onSubmitAnswer"
+        >
+          提交答案
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="result-container">
+    <view class="result-header">
+      <text class="result-title">时间到！</text>
+    </view>
+
+    <view class="result-stats">
+      <view class="stat-item">
+        <text class="stat-value">{{totalQuestions}}</text>
+        <text class="stat-label">答题数</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{correctCount}}</text>
+        <text class="stat-label">正确数</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{accuracy}}%</text>
+        <text class="stat-label">正确率</text>
+      </view>
+      <view class="stat-item highlight">
+        <text class="stat-value">{{score}}</text>
+        <text class="stat-label">最终得分</text>
+      </view>
+    </view>
+
+    <view class="result-actions">
+      <button class="btn-restart" bindtap="onRestart">重新挑战</button>
+      <button class="btn-back" bindtap="onBack">返回</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,43 @@
+<view class="container">
+  <view class="header">
+    <text class="title">{{title}}</text>
+    <text class="dialect">{{dialectText}}</text>
+  </view>
+
+  <view class="audio-section">
+    <button
+      class="audio-btn"
+      type="default"
+      disabled="{{!audioUrl}}"
+      bindtap="onPlayStandard"
+    >
+      {{audioUrl ? '播放标准音频' : '标准音频待配置'}}
+    </button>
+  </view>
+
+  <view class="record-section">
+    <text class="tip">长按下方按钮开始录音，松开自动上传</text>
+    <button
+      class="record-btn"
+      type="primary"
+      bindtouchstart="onRecordStart"
+      bindtouchend="onRecordStop"
+      loading="{{uploading}}"
+    >
+      {{uploading ? '上传中...' : '长按录音'}}
+    </button>
+  </view>
+
+  <view class="result-section" wx:if="{{hasResult}}">
+    <text class="score">本次评分：{{result.score}}</text>
+    <text class="feedback">{{result.feedback}}</text>
+    <text class="coin">获得方言币：{{result.coinEarned}}，当前余额：{{result.currentCoin}}</text>
+    <text class="passed" wx:if="{{result.passed}}">本次已通过</text>
+    <text class="passed not" wx:else>本次未通过</text>
+
+    <view class="btn-group">
+      <button type="primary" size="mini" bindtap="onRetry">再练一次</button>
+      <button type="default" size="mini" bindtap="onBack">返回列表</button>
+    </view>
+  </view>
+</view>

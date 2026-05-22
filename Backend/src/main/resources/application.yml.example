@@ -1,0 +1,84 @@
+server:
+  port: 8081
+  servlet:
+    context-path: /api
+  encoding:
+    charset: UTF-8
+    enabled: true
+    force: true
+  tomcat:
+    threads:
+      max: 500
+      min-spare: 50
+    max-connections: 1000
+    accept-count: 200
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/dialect_learn?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false
+    username: your_db_username
+    password: your_db_password
+    hikari:
+      maximum-pool-size: 100
+      minimum-idle: 20
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  redis:
+    host: localhost
+    port: 6379
+    database: 0
+    timeout: 3000ms
+  http:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+
+dialect:
+  upload:
+    base-dir: ./uploads
+    audio-dir: audio
+  evaluation:
+    standard-audio-mode: cos
+    local-audio-path: ./standard_audio
+  cos:
+    region: your_cos_region
+    standard-bucket: your_standard_bucket
+    test-bucket: your_test_bucket
+    material-bucket: your_material_bucket
+    local-cache-dir: ./cos_cache
+  resource:
+    material-path: ./sucai
+    standard-audio-path: ./standard_audio
+
+wechat:
+  miniapp:
+    appid: your_appid_here
+    secret: your_secret_here
+
+xunfei:
+  iat:
+    app-id: your_xunfei_app_id
+    api-secret: your_xunfei_api_secret
+    api-key: your_xunfei_api_key
+    ws-url: wss://iat.cn-huabei-1.xf-yun.com/v1
+
+doubao:
+  api:
+    key: your_doubao_api_key
+    url: https://ark.cn-beijing.volces.com/api/v3/chat/completions
+    model: doubao-1-5-lite-32k-250115

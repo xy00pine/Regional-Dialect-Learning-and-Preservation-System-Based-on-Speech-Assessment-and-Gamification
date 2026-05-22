@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方言轻学堂 - 管理后台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0f2f5;color:#333}
+.header{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,.15);position:fixed;top:0;left:0;right:0;z-index:100}
+.header h1{font-size:20px;font-weight:600}
+.header .subtitle{font-size:13px;opacity:.85}
+.header .logout-btn{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);padding:5px 14px;border-radius:4px;cursor:pointer;font-size:12px;transition:background .2s}
+.header .logout-btn:hover{background:rgba(255,255,255,.35)}
+.sidebar{position:fixed;left:0;top:56px;bottom:0;width:200px;background:#fff;box-shadow:2px 0 8px rgba(0,0,0,.08);overflow-y:auto;z-index:10}
+.sidebar .nav-group{padding:8px 0;border-bottom:1px solid #f0f0f0}
+.sidebar .nav-group-title{padding:6px 20px;font-size:11px;color:#999;text-transform:uppercase;font-weight:600;letter-spacing:1px}
+.sidebar .nav-item{padding:12px 20px;cursor:pointer;border-left:3px solid transparent;transition:all .2s;font-size:14px;display:flex;align-items:center;gap:8px}
+.sidebar .nav-item:hover{background:#f5f7fa;color:#667eea}
+.sidebar .nav-item.active{background:#eef0ff;color:#667eea;border-left-color:#667eea;font-weight:600}
+.main{margin-left:200px;margin-top:56px;padding:20px;min-height:calc(100vh - 56px)}
+.dashboard{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:#fff;border-radius:8px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.stat-card .label{font-size:13px;color:#999;margin-bottom:8px}
+.stat-card .value{font-size:28px;font-weight:700;color:#333}
+.stat-card .icon{font-size:24px;float:right;margin-top:-4px}
+.card{background:#fff;border-radius:8px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:16px}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.card-header h3{font-size:16px;font-weight:600}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{padding:7px 16px;border-radius:4px;border:1px solid #d9d9d9;background:#fff;cursor:pointer;font-size:13px;transition:all .2s;display:inline-flex;align-items:center;gap:4px}
+.btn:hover{border-color:#667eea;color:#667eea}
+.btn-primary{background:#667eea;color:#fff;border-color:#667eea}
+.btn-primary:hover{background:#5a6fd6}
+.btn-danger{color:#ff4d4f;border-color:#ff4d4f}
+.btn-danger:hover{background:#fff1f0}
+.btn-success{color:#52c41a;border-color:#52c41a}
+.btn-success:hover{background:#f6ffed}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#fafafa;padding:10px 12px;text-align:left;font-weight:600;border-bottom:1px solid #f0f0f0;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #f0f0f0;max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:hover td{background:#fafbff}
+.pagination{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:16px;font-size:13px}
+.pagination .btn{padding:4px 12px}
+.pagination .info{color:#999}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center}
+.modal{background:#fff;border-radius:8px;width:560px;max-height:80vh;overflow-y:auto;box-shadow:0 6px 24px rgba(0,0,0,.15)}
+.modal-header{padding:16px 20px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center}
+.modal-header h3{font-size:16px;font-weight:600}
+.modal-close{cursor:pointer;font-size:20px;color:#999;line-height:1}
+.modal-close:hover{color:#333}
+.modal-body{padding:20px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:13px;font-weight:500;margin-bottom:4px;color:#555}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:7px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;outline:none;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#667eea}
+.form-group textarea{resize:vertical;min-height:60px}
+.modal-footer{padding:12px 20px;border-top:1px solid #f0f0f0;text-align:right;display:flex;gap:8px;justify-content:flex-end}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500}
+.badge-blue{background:#eef0ff;color:#667eea}
+.badge-green{background:#f6ffed;color:#52c41a}
+.badge-orange{background:#fff7e6;color:#fa8c16}
+.badge-red{background:#fff1f0;color:#ff4d4f}
+.empty-state{text-align:center;padding:40px;color:#999}
+.empty-state .icon{font-size:40px;margin-bottom:10px}
+.filter-input{padding:6px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;width:140px;outline:none}
+.filter-input:focus{border-color:#667eea}
+.variant-card{background:#fff;border-radius:8px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.variant-card h4{font-size:15px;margin-bottom:8px;color:#667eea}
+.variant-tag{display:inline-block;padding:4px 10px;margin:3px;border-radius:4px;background:#f5f7fa;font-size:12px}
+.variant-tag .count{color:#999;margin-left:4px}
+.db-table-row{cursor:pointer}
+.db-table-row:hover td{background:#eef0ff}
+.db-structure{margin-top:16px}
+.db-structure h4{margin-bottom:8px;color:#667eea}
+.key-badge{font-size:10px;padding:1px 4px;border-radius:2px;margin-left:4px}
+.key-pri{background:#fff7e6;color:#fa8c16}
+.key-uni{background:#eef0ff;color:#667eea}
+.key-mul{background:#f6ffed;color:#52c41a}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🏛️ 方言轻学堂 · 管理后台</h1>
+  <div style="display:flex;align-items:center;gap:12px">
+    <span class="subtitle">Dialect Learning Admin Panel</span>
+    <button class="logout-btn" onclick="doLogout()">退出登录</button>
+  </div>
+</div>
+
+<div class="sidebar">
+  <div class="nav-group">
+    <div class="nav-group-title">概览</div>
+    <div class="nav-item active" data-tab="dashboard"><span>📊</span> 仪表盘</div>
+    <div class="nav-item" data-tab="variants"><span>📦</span> COS资源概览</div>
+    <div class="nav-item" data-tab="database"><span>🗄️</span> 数据库结构</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">方言配置</div>
+    <div class="nav-item" data-tab="dialectConfig"><span>🗣️</span> 方言管理</div>
+    <div class="nav-item" data-tab="variantConfig"><span>🏷️</span> 变体管理</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">内容管理</div>
+    <div class="nav-item" data-tab="sentence"><span>📝</span> 方言例句</div>
+    <div class="nav-item" data-tab="quiz"><span>❓</span> 测验题目</div>
+    <div class="nav-item" data-tab="culture"><span>🎭</span> 方言文化</div>
+    <div class="nav-item" data-tab="template"><span>🎬</span> 模板管理</div>
+    <div class="nav-item" data-tab="audioTemplate"><span>🎵</span> 音频模板</div>
+    <div class="nav-item" data-tab="video"><span>🎥</span> 视频管理</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">运营管理</div>
+    <div class="nav-item" data-tab="achievement"><span>🏆</span> 成就管理</div>
+    <div class="nav-item" data-tab="dailytask"><span>📋</span> 每日任务</div>
+    <div class="nav-item" data-tab="user"><span>👥</span> 用户管理</div>
+  </div>
+</div>
+
+<div class="main" id="mainContent"></div>
+<div id="modalContainer"></div>
+
+<script>
+const API = '/api/admin';
+let currentTab = 'dashboard';
+let currentPage = 1;
+const PAGE_SIZE = 15;
+
+function api(method, path, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  return fetch(API + path, opts).then(r => {
+    if (r.status === 401) { window.location.href = '/api/admin/login'; return null; }
+    return r.json();
+  });
+}
+
+async function doLogout() {
+  await fetch(API + '/logout', { method: 'POST' });
+  window.location.href = '/api/admin/login';
+}
+
+function nav(tab) {
+  currentTab = tab;
+  currentPage = 1;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
+  render();
+}
+
+document.querySelectorAll('.nav-item').forEach(n => n.addEventListener('click', () => nav(n.dataset.tab)));
+
+async function render() {
+  const main = document.getElementById('mainContent');
+
+  if (currentTab === 'dashboard') return renderDashboard(main);
+  if (currentTab === 'variants') return renderVariants(main);
+  if (currentTab === 'database') return renderDatabase(main);
+  if (currentTab === 'dialectConfig') return renderCrud(main, 'dialectConfig');
+  if (currentTab === 'variantConfig') return renderVariantConfig(main);
+  if (currentTab === 'template') return renderCrud(main, 'template');
+  if (currentTab === 'audioTemplate') return renderCrud(main, 'audioTemplate');
+  if (currentTab === 'video') return renderCrud(main, 'video');
+  if (currentTab === 'dailytask') return renderDailyTask(main);
+  return renderCrud(main, currentTab);
+}
+
+async function renderDashboard(main) {
+  const res = await api('GET', '/dashboard');
+  if (res.code !== 200) return;
+  const d = res.data;
+  main.innerHTML = `
+    <div class="dashboard">
+      <div class="stat-card"><div class="icon">👥</div><div class="label">用户总数</div><div class="value">${d.userCount}</div></div>
+      <div class="stat-card"><div class="icon">📝</div><div class="label">方言例句</div><div class="value">${d.sentenceCount}</div></div>
+      <div class="stat-card"><div class="icon">❓</div><div class="label">测验题目</div><div class="value">${d.quizCount}</div></div>
+      <div class="stat-card"><div class="icon">🎭</div><div class="label">文化内容</div><div class="value">${d.cultureCount}</div></div>
+    </div>
+    <div class="card"><div class="card-header"><h3>快速操作</h3></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="nav('sentence')">📝 管理例句</button>
+        <button class="btn btn-primary" onclick="nav('quiz')">❓ 管理题目</button>
+        <button class="btn btn-primary" onclick="nav('variants')">🌐 方言变体</button>
+        <button class="btn btn-primary" onclick="nav('database')">🗄️ 数据库结构</button>
+        <button class="btn btn-success" onclick="exportData('sentence')">📥 导出例句</button>
+        <button class="btn btn-success" onclick="exportData('quiz')">📥 导出题目</button>
+        <button class="btn btn-success" onclick="exportData('culture')">📥 导出文化</button>
+        <button class="btn btn-success" onclick="exportData('user')">📥 导出用户</button>
+      </div>
+    </div>`;
+}
+
+async function renderVariants(main) {
+  const res = await api('GET', '/variants');
+  if (res.code !== 200) return;
+  const variants = res.data.variants || {};
+  const bucketInfo = res.data.bucketInfo || {};
+  const dialectNames = {henan:'河南话',sichuan:'四川话',wuyu:'吴语',yueyu:'粤语'};
+  let html = '<div class="card"><div class="card-header"><h3>🌐 方言变体总览（COS云存储统计）</h3><button class="btn" onclick="render()">🔄 刷新</button></div>';
+  html += '<div class="variant-card" style="background:#f0f5ff;border:1px solid #d0dfff"><h4>📦 COS存储桶概览</h4><div style="font-size:13px;line-height:1.8">';
+  html += `🎵 标准音频桶: <b>${bucketInfo.standardBucket||'-'}</b> (${bucketInfo.standardAudioTotal||0} 个文件)<br>`;
+  html += `🎤 测试音频桶: <b>${bucketInfo.testBucket||'-'}</b> (${bucketInfo.testAudioTotal||0} 个文件)<br>`;
+  html += `🎬 素材桶: <b>${bucketInfo.materialBucket||'-'}</b> (${bucketInfo.materialTotal||0} 个文件)`;
+  html += '</div></div>';
+  for (const [dialect, list] of Object.entries(variants)) {
+    const name = dialectNames[dialect] || dialect;
+    const totalSentences = list.reduce((s,v) => s + v.sentenceCount, 0);
+    const totalStandardAudio = list.reduce((s,v) => s + (v.standardAudioCount||0), 0);
+    const totalTestAudio = list.reduce((s,v) => s + (v.testAudioCount||0), 0);
+    const totalMaterial = list.reduce((s,v) => s + (v.materialCount||0), 0);
+    const totalUsers = list.reduce((s,v) => s + (v.userCount||0), 0);
+    html += `<div class="variant-card"><h4>${name}（${dialect}）— ${list.length} 个变体 | ${totalSentences} 例句 | 🎵${totalStandardAudio}标准音频 | 🎤${totalTestAudio}测试音频 | 🎬${totalMaterial}素材 | ${totalUsers} 用户</h4><div>`;
+    list.forEach(v => {
+      const vName = v.variantName || v.variant || '(未命名)';
+      html += `<span class="variant-tag" title="编码: ${v.variant}">${vName} <span class="count">(${v.sentenceCount}句/🎵${v.standardAudioCount||0}/🎤${v.testAudioCount||0}/🎬${v.materialCount||0}/${v.userCount||0}人)</span></span>`;
+    });
+    html += '</div></div>';
+  }
+  html += '</div>';
+  main.innerHTML = html;
+}
+
+async function renderDatabase(main) {
+  const res = await api('GET', '/db/tables');
+  if (res.code !== 200) return;
+  const tables = res.data;
+  let html = `<div class="card"><div class="card-header"><h3>🗄️ 数据库表结构（${tables.length} 张表）</h3><button class="btn" onclick="render()">🔄 实时刷新</button></div>
+    <table><thead><tr><th>表名</th><th>注释</th><th>行数</th><th>创建时间</th></tr></thead><tbody>`;
+  tables.forEach(t => {
+    html += `<tr class="db-table-row" onclick="showTableDetail('${t.tableName}')">
+      <td><strong>${t.tableName}</strong></td><td>${t.comment || '-'}</td>
+      <td>${t.rows}</td><td>${t.createTime || '-'}</td></tr>`;
+  });
+  html += '</tbody></table></div><div id="tableDetail"></div>';
+  main.innerHTML = html;
+}
+
+async function showTableDetail(tableName) {
+  const res = await api('GET', `/db/table/${tableName}`);
+  if (res.code !== 200) return;
+  const data = res.data;
+  const detail = document.getElementById('tableDetail');
+  let html = `<div class="db-structure"><h4>📋 ${tableName} — 字段结构</h4>
+    <table><thead><tr><th>字段名</th><th>类型</th><th>可空</th><th>键</th><th>默认值</th><th>注释</th><th>额外</th></tr></thead><tbody>`;
+  data.columns.forEach(c => {
+    let keyBadge = '';
+    if (c.key === 'PRI') keyBadge = '<span class="key-badge key-pri">PK</span>';
+    else if (c.key === 'UNI') keyBadge = '<span class="key-badge key-uni">UNI</span>';
+    else if (c.key === 'MUL') keyBadge = '<span class="key-badge key-mul">IDX</span>';
+    html += `<tr><td><strong>${c.columnName}</strong>${keyBadge}</td><td>${c.columnType}</td>
+      <td>${c.nullable}</td><td>${c.key || '-'}</td><td>${c.defaultValue || '-'}</td>
+      <td>${c.comment || '-'}</td><td>${c.extra || '-'}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  if (data.indexes && data.indexes.length > 0) {
+    const idxMap = {};
+    data.indexes.forEach(i => {
+      if (!idxMap[i.indexName]) idxMap[i.indexName] = {columns:[], nonUnique:i.nonUnique};
+      idxMap[i.indexName].columns.push(i.columnName);
+    });
+    html += `<h4 style="margin-top:16px">🔑 索引</h4><table><thead><tr><th>索引名</th><th>列</th><th>类型</th></tr></thead><tbody>`;
+    for (const [name, info] of Object.entries(idxMap)) {
+      const type = name === 'PRIMARY' ? '主键' : (info.nonUnique ? '普通索引' : '唯一索引');
+      html += `<tr><td>${name}</td><td>${info.columns.join(', ')}</td><td>${type}</td></tr>`;
+    }
+    html += '</tbody></table>';
+  }
+  html += '</div>';
+  detail.innerHTML = html;
+  detail.scrollIntoView({behavior:'smooth'});
+}
+
+async function renderVariantConfig(main) {
+  const [dialectsRes] = await Promise.all([api('GET', '/dialect/list')]);
+  const dialects = (dialectsRes.code===200 ? dialectsRes.data : []) || [];
+  const dialectMap = {};
+  dialects.forEach(d => dialectMap[d.dialectCode] = d.dialectName || d.dialectCode);
+
+  const allRes = await api('GET', '/variant-config/list');
+  const all = (allRes.code===200 ? allRes.data : []) || [];
+
+  let html = `<div class="card"><div class="card-header"><h3>🏷️ 方言变体管理 <span style="font-weight:400;font-size:13px;color:#999">（共 ${all.length} 条）</span></h3>
+    <button class="btn btn-primary" onclick="showVariantModal()">➕ 新增</button></div>
+    <table><thead><tr><th>ID</th><th>所属方言</th><th>变体标识</th><th>变体名称</th><th>简介</th><th>排序</th><th>启用</th><th>操作</th></tr></thead><tbody>`;
+  all.forEach(v => {
+    html += `<tr><td>${v.id}</td><td>${dialectMap[v.dialectCode]||v.dialectCode}</td><td>${v.variantCode}</td>
+      <td>${v.variantName||'-'}</td><td>${v.description||'-'}</td><td>${v.sortOrder||0}</td>
+      <td>${v.isActive===1?'<span class="badge badge-green">是</span>':'<span class="badge badge-red">否</span>'}</td>
+      <td><button class="btn" onclick='showVariantModal(${JSON.stringify(v).replace(/'/g,"&#39;")})'>✏️</button>
+      <button class="btn btn-danger" onclick="deleteVariant(${v.id})">🗑️</button></td></tr>`;
+  });
+  html += '</tbody></table></div>';
+  main.innerHTML = html;
+}
+
+function showVariantModal(item) {
+  const isEdit = !!item;
+  fetchDialectOptions().then(dialectOptions => {
+    const container = document.getElementById('modalContainer');
+    container.innerHTML = `<div class="modal-overlay" onclick="closeModal(event)"><div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header"><h3>${isEdit?'编辑':'新增'}方言变体</h3><span class="modal-close" onclick="closeModal()">&times;</span></div>
+      <div class="modal-body">
+        <div class="form-group"><label>所属方言</label><select id="fv_dialectCode">${dialectOptions.map(o=>`<option value="${o.code}" ${isEdit&&item.dialectCode===o.code?'selected':''}>${o.name} (${o.code})</option>`).join('')}</select></div>
+        <div class="form-group"><label>变体标识</label><input id="fv_variantCode" value="${isEdit?item.variantCode||'':''}" placeholder="如 henan_luoyang"></div>
+        <div class="form-group"><label>变体名称</label><input id="fv_variantName" value="${isEdit?item.variantName||'':''}" placeholder="如 洛阳话"></div>
+        <div class="form-group"><label>简介</label><input id="fv_description" value="${isEdit?item.description||'':''}"></div>
+        <div class="form-group"><label>排序权重</label><input type="number" id="fv_sortOrder" value="${isEdit?item.sortOrder||0:0}"></div>
+        <div class="form-group"><label>启用</label><select id="fv_isActive">${[1,0].map(o=>`<option value="${o}" ${isEdit&&item.isActive===o?'selected':''}>${o===1?'是':'否'}</option>`).join('')}</select></div>
+      </div>
+      <div class="modal-footer"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveVariant(${isEdit?item.id:'null'})">保存</button></div>
+    </div></div>`;
+  });
+}
+
+async function saveVariant(id) {
+  const body = {
+    dialectCode: document.getElementById('fv_dialectCode').value,
+    variantCode: document.getElementById('fv_variantCode').value,
+    variantName: document.getElementById('fv_variantName').value,
+    description: document.getElementById('fv_description').value,
+    sortOrder: parseInt(document.getElementById('fv_sortOrder').value)||0,
+    isActive: parseInt(document.getElementById('fv_isActive').value)
+  };
+  if (id) { body.id = id; await api('POST', '/variant-config/update', body); }
+  else { await api('POST', '/variant-config/add', body); }
+  closeModal(); render();
+}
+
+async function deleteVariant(id) {
+  if (!confirm('确定删除？')) return;
+  await api('POST', '/variant-config/delete', {id}); render();
+}
+
+async function fetchDialectOptions() {
+  const res = await api('GET', '/dialect/list');
+  if (res.code !== 200) return [{code:'henan',name:'河南话'},{code:'sichuan',name:'四川话'},{code:'wuyu',name:'吴语'},{code:'yueyu',name:'粤语'}];
+  const list = res.data || [];
+  return list.filter(d=>d.isActive===1).map(d=>({code:d.dialectCode, name:d.dialectName||d.dialectCode}));
+}
+
+async function fetchVariantOptions(dialectCode) {
+  const res = await api('GET', '/variant-config/by-dialect?dialectCode=' + encodeURIComponent(dialectCode));
+  if (res.code !== 200) return [];
+  return res.data || [];
+}
+
+async function renderDailyTask(main) {
+  const res = await api('GET', '/daily-task/list');
+  if (res.code !== 200) return;
+  const list = res.data || [];
+  main.innerHTML = `<div class="card"><div class="card-header"><h3>📋 每日任务 <span style="font-weight:400;font-size:13px;color:#999">（共 ${list.length} 条）</span></h3>
+    <button class="btn btn-primary" onclick="showDailyTaskModal()">➕ 新增</button></div>
+    <table><thead><tr><th>ID</th><th>任务名称</th><th>编码</th><th>描述</th><th>目标</th><th>奖励</th><th>图标</th><th>启用</th><th>操作</th></tr></thead>
+    <tbody>${list.map(t => `<tr><td>${t.id}</td><td>${t.taskName||'-'}</td><td>${t.taskCode||'-'}</td><td>${t.taskDesc||'-'}</td>
+      <td>${t.targetValue||'-'}</td><td>${t.coinReward||0}</td><td>${t.icon||'-'}</td>
+      <td>${t.isActive===1?'<span class="badge badge-green">是</span>':'<span class="badge badge-red">否</span>'}</td>
+      <td><button class="btn" onclick='showDailyTaskModal(${JSON.stringify(t).replace(/'/g,"&#39;")})'>✏️</button>
+      <button class="btn btn-danger" onclick="deleteDailyTask(${t.id})">🗑️</button></td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+function showDailyTaskModal(item) {
+  const isEdit = !!item;
+  const container = document.getElementById('modalContainer');
+  container.innerHTML = `<div class="modal-overlay" onclick="closeModal(event)"><div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><h3>${isEdit?'编辑':'新增'}每日任务</h3><span class="modal-close" onclick="closeModal()">&times;</span></div>
+    <div class="modal-body">
+      <div class="form-group"><label>任务名称</label><input id="f_taskName" value="${item?item.taskName||'':''}"></div>
+      <div class="form-group"><label>任务编码</label><input id="f_taskCode" value="${item?item.taskCode||'':''}"></div>
+      <div class="form-group"><label>任务描述</label><input id="f_taskDesc" value="${item?item.taskDesc||'':''}"></div>
+      <div class="form-group"><label>目标值</label><input type="number" id="f_targetValue" value="${item?item.targetValue||1:1}"></div>
+      <div class="form-group"><label>奖励币</label><input type="number" id="f_coinReward" value="${item?item.coinReward||0:0}"></div>
+      <div class="form-group"><label>图标</label><input id="f_icon" value="${item?item.icon||''}"></div>
+      <div class="form-group"><label>排序</label><input type="number" id="f_sortOrder" value="${item?item.sortOrder||0:0}"></div>
+      <div class="form-group"><label>启用</label><select id="f_isActive">${[1,0].map(o=>`<option value="${o}" ${isEdit&&item.isActive===o?'selected':''}>${o===1?'是':'否'}</option>`).join('')}</select></div>
+    </div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveDailyTask(${isEdit?item.id:'null'})">保存</button></div>
+  </div></div>`;
+}
+
+async function saveDailyTask(id) {
+  const body = {
+    taskName: document.getElementById('f_taskName').value,
+    taskCode: document.getElementById('f_taskCode').value,
+    taskDesc: document.getElementById('f_taskDesc').value,
+    targetValue: parseInt(document.getElementById('f_targetValue').value)||1,
+    coinReward: parseInt(document.getElementById('f_coinReward').value)||0,
+    icon: document.getElementById('f_icon').value,
+    sortOrder: parseInt(document.getElementById('f_sortOrder').value)||0,
+    isActive: parseInt(document.getElementById('f_isActive').value)
+  };
+  if (id) { body.id = id; await api('POST', '/daily-task/update', body); }
+  else { await api('POST', '/daily-task/add', body); }
+  closeModal(); render();
+}
+
+async function deleteDailyTask(id) {
+  if (!confirm('确定删除？')) return;
+  await api('POST', '/daily-task/delete', {id}); render();
+}
+
+async function renderCrud(main, tab) {
+  const configs = {
+    sentence: { title:'方言例句', path:'/sentence/list', fields:[
+      {key:'id',label:'ID',width:'60px'},{key:'dialect',label:'方言',width:'80px'},
+      {key:'sentenceTitle',label:'例句标题',width:'350px'},
+      {key:'difficulty',label:'难度',width:'60px'}
+    ], formFields:[
+      {key:'dialect',label:'方言标识',type:'dialectSelect'},
+      {key:'sentenceTitle',label:'例句标题'},
+      {key:'difficulty',label:'难度(1-5)',type:'number'}
+    ], filterKey:'dialect', filterOptions:['','henan','sichuan','wuyu','yueyu'] },
+    quiz: { title:'测验题目', path:'/quiz/list', fields:[
+      {key:'id',label:'ID',width:'60px'},{key:'levelType',label:'题型',width:'100px'},
+      {key:'questionText',label:'题目',width:'200px'},{key:'optionA',label:'选项A',width:'120px'},
+      {key:'correctOption',label:'答案',width:'60px'},{key:'difficulty',label:'难度',width:'60px'}
+    ], formFields:[
+      {key:'levelType',label:'题目类型',type:'select',options:['词汇翻译','发音判断','听音辨意']},
+      {key:'questionText',label:'题目文本',type:'textarea'},
+      {key:'optionA',label:'选项A'},{key:'optionB',label:'选项B'},
+      {key:'optionC',label:'选项C'},{key:'optionD',label:'选项D'},
+      {key:'correctOption',label:'正确答案',type:'select',options:['A','B','C','D']},
+      {key:'difficulty',label:'难度(1-5)',type:'number'},{key:'videoUrl',label:'视频URL'}
+    ], filterKey:'type', filterOptions:['','词汇翻译','发音判断','听音辨意'] },
+    culture: { title:'方言文化', path:'/culture/list', fields:[
+      {key:'id',label:'ID',width:'60px'},{key:'dialect',label:'方言',width:'80px'},
+      {key:'category',label:'分类',width:'100px'},{key:'title',label:'标题',width:'180px'},
+      {key:'videoUrl',label:'视频URL',width:'180px'},
+      {key:'coverUrl',label:'封面URL',width:'180px'},
+      {key:'isFree',label:'免费',width:'55px',render:v=>v===1?'<span class="badge badge-green">免费</span>':'<span class="badge badge-orange">付费</span>'},
+      {key:'unlockOrder',label:'解锁',width:'55px'},{key:'sortOrder',label:'排序',width:'55px'}
+    ], formFields:[
+      {key:'dialect',label:'方言标识',type:'dialectSelect'},
+      {key:'category',label:'分类'},{key:'title',label:'标题'},
+      {key:'videoUrl',label:'视频URL'},{key:'coverUrl',label:'封面图片URL'},
+      {key:'isFree',label:'是否免费',type:'select',options:[1,0]},
+      {key:'unlockOrder',label:'解锁顺序',type:'number'},{key:'sortOrder',label:'排序',type:'number'}
+    ] },
+    template: { title:'模板管理', path:'/template/list', fields:[
+      {key:'id',label:'ID',width:'60px'},{key:'title',label:'标题',width:'200px'},
+      {key:'difficulty',label:'难度',width:'60px'},{key:'scriptText',label:'脚本',width:'300px'}
+    ], formFields:[
+      {key:'title',label:'标题'},{key:'difficulty',label:'难度(1-5)',type:'number'},
+      {key:'scriptText',label:'脚本内容',type:'textarea'},
+      {key:'bgmPath',label:'背景音乐路径'},{key:'coverImageUrl',label:'封面图URL'}
+    ] },
+    dialectConfig: { title:'方言管理', path:'/dialect/list', fields:[
+      {key:'id',label:'ID',width:'60px'},{key:'dialectCode',label:'方言标识',width:'100px'},
+      {key:'dialectName',label:'方言名称',width:'120px'},{key:'description',label:'简介',width:'250px'},
+      {key:'sortOrder',label:'排序',width:'60px'},
+      {key:'isActive',label:'启用',width:'55px',render:v=>v===1?'<span class="badge badge-green">是</span>':'<span class="badge badge-red">否</span>'}
+    ], formFields:[
+      {key:'dialectCode',label:'方言标识（如 henan）'},{key:'dialectName',label:'方言名称（如 河南话）'},
+      {key:'description',label:'简介'},{key:'sortOrder',label:'排序权重',type:'number'},
+      {key:'isActive',label:'启用',type:'select',options:[1,0]}
+    ] },
+    audioTemplate: { title:'音频模板', path:'/audio-template/list', fields:[
+      {key:'id',label:'ID',width:'60px'},{key:'sentenceId',label:'例句ID',width:'70px'},
+      {key:'dialect',label:'方言',width:'70px'},{key:'variant',label:'变体',width:'120px'},
+      {key:'variantName',label:'变体名',width:'80px'},{key:'templateType',label:'类型',width:'70px'},
+      {key:'speakerId',label:'说话人',width:'80px'},{key:'audioPath',label:'音频路径',width:'250px'},
+      {key:'isActive',label:'启用',width:'55px',render:v=>v===1?'<span class="badge badge-green">是</span>':'<span class="badge badge-red">否</span>'}
+    ], formFields:[
+      {key:'sentenceId',label:'例句ID',type:'number'},{key:'dialect',label:'方言',type:'dialectSelect'},
+      {key:'variant',label:'变体标识'},{key:'variantName',label:'变体名称'},
+      {key:'templateType',label:'模板类型',type:'select',options:['official','tester','user']},
+      {key:'usageType',label:'使用场景',type:'select',options:['sentence_learning','dialect_challenge','both']},
+      {key:'speakerId',label:'说话人ID'},{key:'speakerName',label:'说话人名称'},
+      {key:'audioPath',label:'音频路径'},{key:'dialectText',label:'方言文本'},
+      {key:'ipaText',label:'IPA音标'},{key:'isPrimary',label:'首选',type:'select',options:[0,1]},
+      {key:'isActive',label:'启用',type:'select',options:[1,0]},{key:'priority',label:'优先级',type:'number'}
+    ], filterKey:'dialect', filterOptions:['','henan','sichuan','wuyu','yueyu'] },
+    video: { title:'视频管理', path:'/video/list', fields:[
+      {key:'id',label:'ID',width:'60px'},{key:'sentenceId',label:'例句ID',width:'70px'},
+      {key:'dialect',label:'方言',width:'70px'},{key:'variant',label:'变体',width:'120px'},
+      {key:'videoUrl',label:'视频URL',width:'350px'}
+    ], formFields:[
+      {key:'sentenceId',label:'例句ID',type:'number'},{key:'dialect',label:'方言',type:'dialectSelect'},
+      {key:'variant',label:'变体标识'},{key:'videoUrl',label:'视频URL'}
+    ], filterKey:'dialect', filterOptions:['','henan','sichuan','wuyu','yueyu'] },
+    achievement: { title:'成就管理', path:'/achievement/list', fields:[
+      {key:'id',label:'ID',width:'60px'},{key:'name',label:'名称',width:'120px'},
+      {key:'conditionType',label:'条件类型',width:'110px'},{key:'description',label:'描述',width:'200px'},
+      {key:'coinReward',label:'奖励币',width:'70px'},{key:'sortOrder',label:'排序',width:'60px'}
+    ], formFields:[
+      {key:'name',label:'成就名称'},{key:'code',label:'成就编码'},
+      {key:'conditionType',label:'条件类型',type:'select',options:['score_count','score_high','variant_collect','streak_days']},
+      {key:'description',label:'描述',type:'textarea'},
+      {key:'coinReward',label:'方言币奖励',type:'number'},
+      {key:'conditionValue',label:'条件阈值',type:'number'},
+      {key:'sortOrder',label:'排序权重',type:'number'}
+    ] },
+    user: { title:'用户管理', path:'/user/list', fields:[
+      {key:'id',label:'ID',width:'60px'},{key:'userCode',label:'编码',width:'100px'},
+      {key:'nickname',label:'昵称',width:'120px'},{key:'phone',label:'手机号',width:'120px'},
+      {key:'coin',label:'方言币',width:'80px'},{key:'totalLearnDays',label:'学习天数',width:'80px'},
+      {key:'streakDays',label:'连续天数',width:'80px'},{key:'createTime',label:'注册时间',width:'160px'}
+    ], readonly:true }
+  };
+
+  const c = configs[tab];
+  if (!c) { main.innerHTML = '<div class="empty-state">页面开发中...</div>'; return; }
+
+  let filterParam = '';
+  if (c.filterKey) {
+    const el = document.getElementById('filterSelect');
+    if (el && el.value) filterParam = `&${c.filterKey}=${el.value}`;
+  }
+
+  const res = await api('GET', `${c.path}?page=${currentPage}&size=${PAGE_SIZE}${filterParam}`);
+  if (res.code !== 200) { main.innerHTML = '<div class="empty-state"><div class="icon">❌</div>加载失败</div>'; return; }
+
+  const list = res.data.list || res.data || [];
+  const total = res.data.total || list.length;
+  const totalPages = Math.ceil(total / PAGE_SIZE) || 1;
+
+  let filterHtml = '';
+  if (c.filterOptions) {
+    filterHtml = `<select id="filterSelect" class="filter-input" onchange="render()">
+      ${c.filterOptions.map(o => `<option value="${o}">${o||'全部'}</option>`).join('')}</select>`;
+  }
+
+  main.innerHTML = `<div class="card">
+    <div class="card-header"><h3>${c.title} <span style="font-weight:400;font-size:13px;color:#999">（共 ${total} 条）</span></h3>
+      <div class="toolbar">${filterHtml}
+        ${!c.readonly?`<button class="btn btn-primary" onclick="showCrudModal()">➕ 新增</button>`:''}
+        ${['sentence','quiz','culture'].includes(tab)?`<button class="btn btn-success" onclick="exportData('${tab}')">📥 导出CSV</button>`:''}
+        ${['sentence','quiz','culture'].includes(tab)?`<button class="btn" onclick="showImportModal('${tab}')">📤 批量导入</button>`:''}
+      </div></div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr>${c.fields.map(f=>`<th style="width:${f.width||'auto'}">${f.label}</th>`).join('')}<th style="width:100px">操作</th></tr></thead>
+      <tbody>${list.length===0?`<tr><td colspan="${c.fields.length+1}" style="text-align:center;padding:30px;color:#999">暂无数据</td></tr>`:
+        list.map(item=>`<tr>${c.fields.map(f=>{
+          const v=item[f.key];
+          if(f.render) return `<td>${f.render(v)}</td>`;
+          return `<td title="${v||''}">${v!=null?v:'-'}</td>`;
+        }).join('')}<td>${c.readonly?'-':`<button class="btn" onclick='showCrudModal(${JSON.stringify(item).replace(/'/g,"&#39;")})'>✏️</button> <button class="btn btn-danger" onclick="deleteCrudItem(${item.id})">🗑️</button>`}</td></tr>`).join('')}</tbody>
+    </table></div>
+    <div class="pagination">
+      <button class="btn" onclick="goPage(1)" ${currentPage<=1?'disabled':''}>首页</button>
+      <button class="btn" onclick="goPage(${currentPage-1})" ${currentPage<=1?'disabled':''}>上一页</button>
+      <span class="info">${currentPage} / ${totalPages}</span>
+      <button class="btn" onclick="goPage(${currentPage+1})" ${currentPage>=totalPages?'disabled':''}>下一页</button>
+      <button class="btn" onclick="goPage(${totalPages})" ${currentPage>=totalPages?'disabled':''}>末页</button>
+    </div></div>`;
+}
+
+function goPage(p) { currentPage = p; render(); }
+
+function exportData(type) { window.open(API + '/export/' + type, '_blank'); }
+
+async function showCrudModal(item) {
+  const configs = {
+    sentence:{formFields:[
+      {key:'dialect',label:'方言标识',type:'dialectSelect'},
+      {key:'sentenceTitle',label:'例句标题'},
+      {key:'difficulty',label:'难度(1-5)',type:'number'}
+    ]},
+    quiz:{formFields:[
+      {key:'levelType',label:'题目类型',type:'select',options:['词汇翻译','发音判断','听音辨意']},
+      {key:'questionText',label:'题目文本',type:'textarea'},
+      {key:'optionA',label:'选项A'},{key:'optionB',label:'选项B'},
+      {key:'optionC',label:'选项C'},{key:'optionD',label:'选项D'},
+      {key:'correctOption',label:'正确答案',type:'select',options:['A','B','C','D']},
+      {key:'difficulty',label:'难度(1-5)',type:'number'},{key:'videoUrl',label:'视频URL'}
+    ]},
+    culture:{formFields:[
+      {key:'dialect',label:'方言标识',type:'dialectSelect'},
+      {key:'category',label:'分类'},{key:'title',label:'标题'},
+      {key:'videoUrl',label:'视频URL'},{key:'coverUrl',label:'封面图片URL'},
+      {key:'isFree',label:'是否免费',type:'select',options:[1,0]},
+      {key:'unlockOrder',label:'解锁顺序',type:'number'},{key:'sortOrder',label:'排序',type:'number'}
+    ]},
+    template:{formFields:[
+      {key:'title',label:'标题'},{key:'difficulty',label:'难度(1-5)',type:'number'},
+      {key:'scriptText',label:'脚本内容',type:'textarea'},
+      {key:'bgmPath',label:'背景音乐路径'},{key:'coverImageUrl',label:'封面图URL'}
+    ]},
+    audioTemplate:{formFields:[
+      {key:'sentenceId',label:'例句ID',type:'number'},{key:'dialect',label:'方言',type:'dialectSelect'},
+      {key:'variant',label:'变体标识'},{key:'variantName',label:'变体名称'},
+      {key:'templateType',label:'模板类型',type:'select',options:['official','tester','user']},
+      {key:'usageType',label:'使用场景',type:'select',options:['sentence_learning','dialect_challenge','both']},
+      {key:'speakerId',label:'说话人ID'},{key:'speakerName',label:'说话人名称'},
+      {key:'audioPath',label:'音频路径'},{key:'dialectText',label:'方言文本'},
+      {key:'ipaText',label:'IPA音标'},{key:'isPrimary',label:'首选',type:'select',options:[0,1]},
+      {key:'isActive',label:'启用',type:'select',options:[1,0]},{key:'priority',label:'优先级',type:'number'}
+    ]},
+    video:{formFields:[
+      {key:'sentenceId',label:'例句ID',type:'number'},{key:'dialect',label:'方言',type:'dialectSelect'},
+      {key:'variant',label:'变体标识'},{key:'videoUrl',label:'视频URL'}
+    ]},
+    dialectConfig:{formFields:[
+      {key:'dialectCode',label:'方言标识（如 henan）'},{key:'dialectName',label:'方言名称（如 河南话）'},
+      {key:'description',label:'简介'},{key:'sortOrder',label:'排序权重',type:'number'},
+      {key:'isActive',label:'启用',type:'select',options:[1,0]}
+    ]},
+    achievement:{formFields:[
+      {key:'name',label:'成就名称'},{key:'code',label:'成就编码'},
+      {key:'conditionType',label:'条件类型',type:'select',options:['score_count','score_high','variant_collect','streak_days']},
+      {key:'description',label:'描述',type:'textarea'},
+      {key:'coinReward',label:'方言币奖励',type:'number'},
+      {key:'conditionValue',label:'条件阈值',type:'number'},
+      {key:'sortOrder',label:'排序权重',type:'number'}
+    ]}
+  };
+
+  const c = configs[currentTab];
+  if (!c) return;
+  const isEdit = !!item;
+
+  let dialectOpts = [{code:'henan',name:'河南话'},{code:'sichuan',name:'四川话'},{code:'wuyu',name:'吴语'},{code:'yueyu',name:'粤语'}];
+  const hasDialectSelect = c.formFields.some(f=>f.type==='dialectSelect');
+  if (hasDialectSelect) {
+    try { dialectOpts = await fetchDialectOptions(); } catch(e) {}
+  }
+
+  const container = document.getElementById('modalContainer');
+  container.innerHTML = `<div class="modal-overlay" onclick="closeModal(event)"><div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><h3>${isEdit?'编辑':'新增'}</h3><span class="modal-close" onclick="closeModal()">&times;</span></div>
+    <div class="modal-body">${c.formFields.map(f=>{
+      const val=item?(item[f.key]!=null?item[f.key]:''):'';
+      if(f.type==='dialectSelect') {
+        return `<div class="form-group"><label>${f.label}</label><select id="field_${f.key}">${dialectOpts.map(o=>`<option value="${o.code}" ${val===o.code?'selected':''}>${o.name} (${o.code})</option>`).join('')}</select></div>`;
+      }
+      if(f.type==='select') return `<div class="form-group"><label>${f.label}</label><select id="field_${f.key}">${f.options.map(o=>`<option value="${o}" ${String(val)===String(o)?'selected':''}>${o}</option>`).join('')}</select></div>`;
+      if(f.type==='textarea') return `<div class="form-group"><label>${f.label}</label><textarea id="field_${f.key}">${val}</textarea></div>`;
+      if(f.type==='number') return `<div class="form-group"><label>${f.label}</label><input type="number" id="field_${f.key}" value="${val}"></div>`;
+      return `<div class="form-group"><label>${f.label}</label><input type="text" id="field_${f.key}" value="${val}"></div>`;
+    }).join('')}</div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveCrudItem()">保存</button></div>
+  </div></div>`;
+  window._editItem = item;
+}
+
+function closeModal(e) {
+  if (e && e.target !== e.currentTarget) return;
+  document.getElementById('modalContainer').innerHTML = '';
+}
+
+async function saveCrudItem() {
+  const configs = {
+    sentence:{formFields:[{key:'dialect'},{key:'sentenceTitle'},{key:'difficulty',num:true},{key:'sortOrder',num:true}],addPath:'/sentence/add',updatePath:'/sentence/update'},
+    quiz:{formFields:[{key:'levelType'},{key:'questionText'},{key:'optionA'},{key:'optionB'},{key:'optionC'},{key:'optionD'},{key:'correctOption'},{key:'difficulty',num:true},{key:'videoUrl'}],addPath:'/quiz/add',updatePath:'/quiz/update'},
+    culture:{formFields:[{key:'dialect'},{key:'category'},{key:'title'},{key:'videoUrl'},{key:'coverUrl'},{key:'isFree',num:true},{key:'unlockOrder',num:true},{key:'sortOrder',num:true}],addPath:'/culture/add',updatePath:'/culture/update'},
+    template:{formFields:[{key:'title'},{key:'difficulty',num:true},{key:'scriptText'},{key:'bgmPath'},{key:'coverImageUrl'}],addPath:'/template/add',updatePath:'/template/update'},
+    dialectConfig:{formFields:[{key:'dialectCode'},{key:'dialectName'},{key:'description'},{key:'sortOrder',num:true},{key:'isActive',num:true}],addPath:'/dialect/add',updatePath:'/dialect/update'},
+    audioTemplate:{formFields:[{key:'sentenceId',num:true},{key:'dialect'},{key:'variant'},{key:'variantName'},{key:'templateType'},{key:'usageType'},{key:'speakerId'},{key:'speakerName'},{key:'audioPath'},{key:'dialectText'},{key:'ipaText'},{key:'isPrimary',num:true},{key:'isActive',num:true},{key:'priority',num:true}],addPath:'/audio-template/add',updatePath:'/audio-template/update'},
+    video:{formFields:[{key:'sentenceId',num:true},{key:'dialect'},{key:'variant'},{key:'videoUrl'}],addPath:'/video/add',updatePath:'/video/update'},
+    achievement:{formFields:[{key:'name'},{key:'code'},{key:'conditionType'},{key:'description'},{key:'coinReward',num:true},{key:'conditionValue',num:true},{key:'sortOrder',num:true}],addPath:'/achievement/add',updatePath:'/achievement/update'}
+  };
+
+  const c = configs[currentTab];
+  const body = {};
+  c.formFields.forEach(f => {
+    const el = document.getElementById('field_' + f.key);
+    if (el) body[f.key] = f.num ? (parseInt(el.value)||0) : el.value;
+  });
+
+  if (window._editItem) {
+    body.id = window._editItem.id;
+    await api('POST', c.updatePath, body);
+  } else {
+    await api('POST', c.addPath, body);
+  }
+  closeModal(); render();
+}
+
+async function deleteCrudItem(id) {
+  if (!confirm('确定要删除吗？')) return;
+  const delPaths = {audioTemplate:'/audio-template/delete', video:'/video/delete', dialectConfig:'/dialect/delete'};
+  const path = delPaths[currentTab] || `/${currentTab}/delete`;
+  await api('POST', path, {id});
+  render();
+}
+
+function showImportModal(type) {
+  const typeNames = {sentence:'方言例句',quiz:'测验题目',culture:'方言文化'};
+  const typeHeaders = {
+    sentence:'dialect,sentence_title,difficulty',
+    quiz:'level_type,question_text,option_a,option_b,option_c,option_d,correct_option,difficulty,video_url',
+    culture:'dialect,category,title,video_url,cover_url,is_free,unlock_order,sort_order'
+  };
+  const container = document.getElementById('modalContainer');
+  container.innerHTML = `<div class="modal-overlay" onclick="closeModal(event)"><div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><h3>📤 批量导入${typeNames[type]||type}</h3><span class="modal-close" onclick="closeModal()">&times;</span></div>
+    <div class="modal-body">
+      <div class="form-group"><label>CSV表头格式</label><input readonly value="${typeHeaders[type]}" style="background:#f5f5f5;font-size:11px"></div>
+      <div class="form-group"><label>选择CSV文件</label><input type="file" id="importFile" accept=".csv" style="padding:6px"></div>
+      <div style="font-size:12px;color:#999;margin-top:8px">提示：CSV文件第一行为表头，需UTF-8编码。可先导出CSV参考格式。</div>
+      <div id="importResult" style="margin-top:10px"></div>
+    </div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="doImport('${type}')">开始导入</button></div>
+  </div></div>`;
+}
+
+async function doImport(type) {
+  const fileInput = document.getElementById('importFile');
+  if (!fileInput.files.length) { alert('请选择CSV文件'); return; }
+  const formData = new FormData();
+  formData.append('file', fileInput.files[0]);
+  try {
+    const resp = await fetch(API + '/import/' + type, { method:'POST', body: formData });
+    const res = await resp.json();
+    const resultDiv = document.getElementById('importResult');
+    if (res.code === 200) {
+      const d = res.data;
+      resultDiv.innerHTML = `<div style="padding:10px;background:#f6ffed;border:1px solid #b7eb8f;border-radius:4px;font-size:13px">
+        ✅ 导入完成！成功 ${d.imported} 条，失败 ${d.errors} 条，共 ${d.total} 条</div>`;
+      setTimeout(() => { closeModal(); render(); }, 1500);
+    } else {
+      resultDiv.innerHTML = `<div style="padding:10px;background:#fff1f0;border:1px solid #ffa39e;border-radius:4px;font-size:13px">❌ ${res.message}</div>`;
+    }
+  } catch(e) {
+    document.getElementById('importResult').innerHTML = `<div style="padding:10px;background:#fff1f0;border-radius:4px;font-size:13px">❌ 上传失败: ${e.message}</div>`;
+  }
+}
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<view class="container">
+  <view class="header">
+    <view class="title">复习路径规划</view>
+    <view class="subtitle">基于评测成绩的弱项推荐</view>
+  </view>
+
+  <view class="summary-cards" wx:if="{{!loading}}">
+    <view class="summary-card">
+      <text class="summary-num">{{summary.total}}</text>
+      <text class="summary-label">待复习</text>
+    </view>
+    <view class="summary-card high">
+      <text class="summary-num">{{summary.high}}</text>
+      <text class="summary-label">急需</text>
+    </view>
+    <view class="summary-card medium">
+      <text class="summary-num">{{summary.medium}}</text>
+      <text class="summary-label">建议</text>
+    </view>
+    <view class="summary-card low">
+      <text class="summary-num">{{summary.low}}</text>
+      <text class="summary-label">可选</text>
+    </view>
+  </view>
+
+  <view class="filter-bar" wx:if="{{!loading && reviewList.length > 0}}">
+    <view class="filter-tag {{activeFilter === 'all' ? 'active' : ''}}" bindtap="onFilterTap" data-filter="all">全部</view>
+    <view class="filter-tag {{activeFilter === 'high' ? 'active' : ''}}" bindtap="onFilterTap" data-filter="high">急需复习</view>
+    <view class="filter-tag {{activeFilter === 'medium' ? 'active' : ''}}" bindtap="onFilterTap" data-filter="medium">建议复习</view>
+    <view class="filter-tag {{activeFilter === 'low' ? 'active' : ''}}" bindtap="onFilterTap" data-filter="low">可选复习</view>
+  </view>
+
+  <view class="review-list" wx:if="{{!loading}}">
+    <view class="empty" wx:if="{{reviewList.length === 0}}">
+      <text class="empty-icon">🎉</text>
+      <text class="empty-text">暂无待复习项目</text>
+      <text class="empty-hint">评测成绩达到60分以上则无需复习</text>
+    </view>
+
+    <view class="review-item" wx:for="{{filteredList}}" wx:key="attemptId" bindtap="onReviewTap" data-item="{{item}}">
+      <view class="item-left">
+        <view class="score-badge" style="background: {{item.scoreColor}}">
+          <text class="score-num">{{item.score}}</text>
+        </view>
+      </view>
+      <view class="item-center">
+        <view class="item-title">
+          <text class="priority-tag" style="color: {{item.priorityColor}}; border-color: {{item.priorityColor}}">{{item.priorityLabel}}</text>
+          <text wx:if="{{item.weaknessLabel}}" class="weakness-tag">{{item.weaknessLabel}}</text>
+        </view>
+        <view class="item-meta">
+          <text class="meta-tag" wx:if="{{item.dialect}}">{{item.dialect}}</text>
+          <text class="meta-time">{{item.timeLabel}}</text>
+        </view>
+        <view class="item-scores" wx:if="{{item.mfccScore || item.f0Score}}">
+          <text wx:if="{{item.mfccScore}}">发音: {{item.mfccScore}}</text>
+          <text wx:if="{{item.f0Score}}">声调: {{item.f0Score}}</text>
+        </view>
+      </view>
+      <view class="item-right">
+        <text class="review-btn-text">去复习</text>
+        <text class="arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tip-section" wx:if="{{!loading && reviewList.length > 0}}">
+    <text class="tip-text">💡 优先复习"急需复习"项，建议每天复习3-5个弱项</text>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+</view>

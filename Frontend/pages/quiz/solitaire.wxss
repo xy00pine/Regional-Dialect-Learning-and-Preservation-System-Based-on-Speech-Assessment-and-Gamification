@@ -1,0 +1,256 @@
+.container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20rpx;
+}
+
+.game-container {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20rpx;
+  padding: 30rpx;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 30rpx;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.back-btn {
+  font-size: 28rpx;
+  color: #667eea;
+  font-weight: 500;
+}
+
+.countdown {
+  font-size: 36rpx;
+  font-weight: bold;
+}
+
+.score {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.quiz-container {
+  padding: 30rpx 0;
+}
+
+.dialect-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20rpx 30rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 15rpx;
+  margin-bottom: 20rpx;
+}
+
+.hint-icon {
+  font-size: 36rpx;
+  margin-right: 10rpx;
+}
+
+.hint-text {
+  font-size: 28rpx;
+  color: white;
+  font-weight: 500;
+}
+
+.question {
+  padding: 40rpx 30rpx;
+  background: #f8f9fa;
+  border-radius: 15rpx;
+  margin-bottom: 30rpx;
+}
+
+.question-text {
+  font-size: 32rpx;
+  color: #333;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.best-score {
+  text-align: center;
+  padding: 15rpx 30rpx;
+  background: #667eea;
+  color: white;
+  border-radius: 30rpx;
+  font-size: 26rpx;
+  margin-bottom: 30rpx;
+  display: inline-block;
+}
+
+.recording-section {
+  padding: 30rpx 0;
+}
+
+.recording-controls {
+  display: flex;
+  gap: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.btn {
+  flex: 1;
+  height: 80rpx;
+  border-radius: 40rpx;
+  font-size: 30rpx;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-record {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+  color: white;
+}
+
+.btn-record.recording {
+  background: linear-gradient(135deg, #ff4757 0%, #ff3838 100%);
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.btn-submit {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.evaluation-result {
+  padding: 30rpx;
+  background: #f8f9fa;
+  border-radius: 15rpx;
+  text-align: center;
+}
+
+.score-display {
+  margin-bottom: 20rpx;
+}
+
+.score-display.passed .score-number {
+  color: #52c41a;
+}
+
+.score-display.failed .score-number {
+  color: #ff4d4f;
+}
+
+.score-number {
+  font-size: 60rpx;
+  font-weight: bold;
+}
+
+.score-label {
+  font-size: 28rpx;
+  color: #666;
+  margin-left: 10rpx;
+}
+
+.feedback {
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 15rpx;
+}
+
+.coin-earned {
+  font-size: 26rpx;
+  color: #faad14;
+  font-weight: 500;
+  margin-bottom: 10rpx;
+}
+
+.best-score-info {
+  font-size: 24rpx;
+  color: #667eea;
+  margin-top: 10rpx;
+}
+
+.result-container {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20rpx;
+  padding: 40rpx 30rpx;
+}
+
+.result-header {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.result-title {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx;
+  margin-bottom: 40rpx;
+}
+
+.stat-item {
+  background: #f8f9fa;
+  padding: 30rpx;
+  border-radius: 15rpx;
+  text-align: center;
+}
+
+.stat-item.highlight {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.stat-item.highlight .stat-value,
+.stat-item.highlight .stat-label {
+  color: white;
+}
+
+.stat-value {
+  display: block;
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 10rpx;
+}
+
+.stat-label {
+  display: block;
+  font-size: 24rpx;
+  color: #999;
+}
+
+.result-actions {
+  display: flex;
+  gap: 20rpx;
+}
+
+.btn-restart {
+  flex: 1;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.btn-back {
+  flex: 1;
+  background: #f5f5f5;
+  color: #666;
+}
+
+.loading {
+  text-align: center;
+  padding: 100rpx 0;
+  color: #999;
+  font-size: 28rpx;
+}

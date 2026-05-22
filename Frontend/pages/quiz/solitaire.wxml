@@ -1,0 +1,94 @@
+<view class="container">
+  <view wx:if="{{!isGameOver}}" class="game-container">
+    <view class="header">
+      <view class="back-btn" bindtap="onBack">← 返回</view>
+      <view class="countdown" style="color: {{countdownColor}}">
+        {{countdownText}}
+      </view>
+      <view class="score">得分: {{totalScore}}</view>
+    </view>
+
+    <view wx:if="{{loading}}" class="loading">
+      <text>加载中...</text>
+    </view>
+
+    <view wx:else class="quiz-container">
+      <view class="dialect-hint">
+        <text class="hint-icon">🎤</text>
+        <text class="hint-text">请用{{currentQuiz.dialectDisplay || '河南话'}}说出：</text>
+      </view>
+      
+      <view class="question">
+        <text class="question-text">{{currentQuiz.sentenceTitle}}</text>
+      </view>
+      
+      <view class="best-score" wx:if="{{currentQuiz.bestScore > 0}}">
+        最佳分值：{{currentQuiz.bestScore}}分
+      </view>
+
+      <view class="recording-section">
+        <view class="recording-controls">
+          <button 
+            class="btn btn-record {{isRecording ? 'recording' : ''}}" 
+            bindtap="{{isRecording ? 'stopRecording' : 'startRecording'}}"
+          >
+            {{isRecording ? '停止录音 (' + recordingDuration + 's)' : '开始录音'}}
+          </button>
+          
+          <button 
+            class="btn btn-submit" 
+            bindtap="submitEvaluation"
+            disabled="{{!hasRecorded || isEvaluating}}"
+            wx:if="{{hasRecorded && !evaluationResult}}"
+          >
+            {{isEvaluating ? '评测中...' : '提交评测'}}
+          </button>
+        </view>
+
+        <view class="evaluation-result" wx:if="{{evaluationResult}}">
+          <view class="score-display {{evaluationResult.passed ? 'passed' : 'failed'}}">
+            <text class="score-number">{{evaluationResult.score}}</text>
+            <text class="score-label">分</text>
+          </view>
+          <view class="feedback">{{evaluationResult.feedback}}</view>
+          <view class="coin-earned" wx:if="{{evaluationResult.coinEarned > 0}}">
+            获得 {{evaluationResult.coinEarned}} 方言币
+          </view>
+          <view class="best-score-info" wx:if="{{evaluationResult.bestScore > 0}}">
+            最佳分值：{{evaluationResult.bestScore}}分 (第{{evaluationResult.attemptCount}}次尝试)
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="result-container">
+    <view class="result-header">
+      <text class="result-title">时间到！</text>
+    </view>
+
+    <view class="result-stats">
+      <view class="stat-item">
+        <text class="stat-value">{{totalQuestions}}</text>
+        <text class="stat-label">答题数</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{totalScore}}</text>
+        <text class="stat-label">总得分</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{avgScore}}</text>
+        <text class="stat-label">平均分</text>
+      </view>
+      <view class="stat-item highlight">
+        <text class="stat-value">{{maxBestScore}}</text>
+        <text class="stat-label">最高分</text>
+      </view>
+    </view>
+
+    <view class="result-actions">
+      <button class="btn btn-restart" bindtap="restartGame">再来一局</button>
+      <button class="btn btn-back" bindtap="onBack">返回</button>
+    </view>
+  </view>
+</view>

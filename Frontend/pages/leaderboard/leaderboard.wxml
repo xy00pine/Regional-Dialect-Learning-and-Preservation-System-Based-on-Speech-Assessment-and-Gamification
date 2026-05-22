@@ -1,0 +1,59 @@
+<view class="container">
+  <view class="tabs">
+    <view class="tab {{activeTab === 'weekly' ? 'active' : ''}}" data-tab="weekly" bindtap="switchTab">
+      本周排行
+    </view>
+    <view class="tab {{activeTab === 'total' ? 'active' : ''}}" data-tab="total" bindtap="switchTab">
+      总排行
+    </view>
+  </view>
+
+  <view class="current-user" wx:if="{{currentUserRank}}">
+    <view class="user-card highlight">
+      <view class="rank {{currentUserRank.rank <= 3 ? 'top' : ''}}">
+        <text wx:if="{{currentUserRank.rank === 1}}">🥇</text>
+        <text wx:elif="{{currentUserRank.rank === 2}}">🥈</text>
+        <text wx:elif="{{currentUserRank.rank === 3}}">🥉</text>
+        <text wx:else>{{currentUserRank.rank}}</text>
+      </view>
+      <image class="avatar" src="{{currentUserRank.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+      <view class="user-info">
+        <text class="nickname">{{currentUserRank.nickname}}（我）</text>
+        <text class="score">{{currentUserRank.totalScore}}分 · {{currentUserRank.challengeCount}}次挑战</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="leaderboard-list" wx:if="{{!loading}}">
+    <view class="list-header">
+      <text class="col-rank">排名</text>
+      <text class="col-user">用户</text>
+      <text class="col-score">积分</text>
+      <text class="col-count">挑战次数</text>
+    </view>
+    
+    <view class="list-item {{item.isCurrentUser ? 'highlight' : ''}}" wx:for="{{leaderboard}}" wx:key="userId">
+      <view class="rank {{item.rank <= 3 ? 'top' : ''}}">
+        <text wx:if="{{item.rank === 1}}">🥇</text>
+        <text wx:elif="{{item.rank === 2}}">🥈</text>
+        <text wx:elif="{{item.rank === 3}}">🥉</text>
+        <text wx:else>{{item.rank}}</text>
+      </view>
+      <view class="user-cell">
+        <image class="avatar" src="{{item.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+        <text class="nickname">{{item.nickname}}</text>
+        <text class="me-tag" wx:if="{{item.isCurrentUser}}">我</text>
+      </view>
+      <text class="score">{{item.totalScore}}</text>
+      <text class="count">{{item.challengeCount}}</text>
+    </view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+
+  <view class="empty" wx:if="{{!loading && leaderboard.length === 0}}">
+    <text>暂无排行数据</text>
+  </view>
+</view>

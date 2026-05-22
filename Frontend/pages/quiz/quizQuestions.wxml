@@ -1,0 +1,22 @@
+<!-- 题目列表页：按玩法类型展示题目，点击进入做题 -->
+<view class="container">
+  <view class="header">
+    <text class="title">{{pageTitle || '题目列表'}}</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="tip">加载中...</view>
+  <view wx:elif="{{quizList.length === 0}}" class="tip">暂无题目</view>
+
+  <view
+    wx:for="{{quizList}}"
+    wx:key="id"
+    class="quiz-item"
+    bindtap="onTapQuiz"
+    data-quiz="{{item}}"
+  >
+    <view class="quiz-main">
+      <text class="quiz-text">{{item.questionText}}</text>
+      <text class="quiz-meta">{{item.levelType}} · 难度：{{item.difficulty != null ? item.difficulty : '-'}}</text>
+    </view>
+  </view>
+</view>

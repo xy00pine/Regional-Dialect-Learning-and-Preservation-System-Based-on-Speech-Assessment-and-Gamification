@@ -1,0 +1,61 @@
+<view class="container">
+  <view class="header">
+    <text class="title">听音辨意</text>
+    <text class="countdown" wx:if="{{!submitted}}">{{countdown}}秒</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">
+    <text>加载中...</text>
+  </view>
+
+  <view wx:elif="{{!videoUrl}}" class="empty">
+    <text>暂无题目</text>
+  </view>
+
+  <view wx:else class="content">
+    <view class="video-section">
+      <text class="tip">请观看视频，选择对应的意思</text>
+      <video 
+        class="video" 
+        src="{{videoUrl}}" 
+        controls 
+        show-center-play-btn
+        binderror="onVideoError"
+      ></video>
+    </view>
+
+    <view class="options-section" wx:if="{{!submitted}}">
+      <view class="option-item {{selectedOption === 'A' ? 'selected' : ''}}" bindtap="onSelectOption" data-value="A" data-text="{{optionA}}">
+        <text class="option-label">A.</text>
+        <text class="option-text">{{optionA}}</text>
+      </view>
+      <view class="option-item {{selectedOption === 'B' ? 'selected' : ''}}" bindtap="onSelectOption" data-value="B" data-text="{{optionB}}">
+        <text class="option-label">B.</text>
+        <text class="option-text">{{optionB}}</text>
+      </view>
+      <view class="option-item {{selectedOption === 'C' ? 'selected' : ''}}" bindtap="onSelectOption" data-value="C" data-text="{{optionC}}" wx:if="{{optionC}}">
+        <text class="option-label">C.</text>
+        <text class="option-text">{{optionC}}</text>
+      </view>
+      <view class="option-item {{selectedOption === 'D' ? 'selected' : ''}}" bindtap="onSelectOption" data-value="D" data-text="{{optionD}}" wx:if="{{optionD}}">
+        <text class="option-label">D.</text>
+        <text class="option-text">{{optionD}}</text>
+      </view>
+    </view>
+
+    <view class="result-section" wx:if="{{hasResult}}">
+      <view class="result {{correct ? 'correct' : 'wrong'}}">
+        <text class="result-text">{{correct ? '回答正确！' : '回答错误'}}</text>
+        <text class="result-detail" wx:if="{{correct}}">+{{coinEarned}} 方言币</text>
+      </view>
+      <view class="correct-answer" wx:if="{{!correct}}">
+        <text>正确答案：{{correctAnswer}}</text>
+      </view>
+    </view>
+
+    <view class="btn-section">
+      <button class="btn submit" bindtap="onSubmit" wx:if="{{!submitted && selectedOption}}">提交答案</button>
+      <button class="btn next" bindtap="onNext" wx:if="{{submitted}}">下一题</button>
+    </view>
+  </view>
+</view>

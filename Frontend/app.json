@@ -1,0 +1,71 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/levels/levels",
+    "pages/templates/templates",
+    "pages/quiz/quizList",
+    "pages/quiz/quizQuestions",
+    "pages/quiz/listenMeaning",
+    "pages/quiz/speedAnswer",
+    "pages/quiz/solitaire",
+    "pages/practice/sentenceLearn",
+    "pages/culture/culture",
+    "pages/culture/cultureDetail",
+    "pages/upload/upload",
+    "pages/quiz/quizDetail",
+    "pages/challenge/challenge",
+    "pages/achievement/achievement",
+    "pages/stats/stats",
+    "pages/leaderboard/leaderboard",
+    "pages/history/history",
+    "pages/review/review"
+  ],
+  "permission": {
+    "scope.userLocation": {
+      "desc": "你的位置信息将用于方言地图展示"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getLocation"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#fff",
+    "navigationBarTitleText": "方言轻学堂",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#07c160",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/levels/levels",
+        "text": "学习",
+        "iconPath": "images/tab-learn.png",
+        "selectedIconPath": "images/tab-learn-selected.png"
+      },
+      {
+        "pagePath": "pages/culture/culture",
+        "text": "文化概览",
+        "iconPath": "images/tab-theater.png",
+        "selectedIconPath": "images/tab-theater-selected.png"
+      },
+      {
+        "pagePath": "pages/quiz/quizList",
+        "text": "练习",
+        "iconPath": "images/tab-quiz.png",
+        "selectedIconPath": "images/tab-quiz-selected.png"
+      },
+      {
+        "pagePath": "pages/index/index",
+        "text": "我的",
+        "iconPath": "images/tab-me.png",
+        "selectedIconPath": "images/tab-me-selected.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

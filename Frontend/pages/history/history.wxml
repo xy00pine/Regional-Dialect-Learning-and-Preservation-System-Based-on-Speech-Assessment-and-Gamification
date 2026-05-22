@@ -1,0 +1,49 @@
+<view class="container">
+  <view class="header">
+    <view class="title">评测历史记录</view>
+    <view class="review-btn" bindtap="goReview">📋 待复习</view>
+  </view>
+
+  <view class="tabs">
+    <view class="tab {{activeTab === 'week' ? 'active' : ''}}" bindtap="switchTab" data-tab="week">近7天</view>
+    <view class="tab {{activeTab === 'all' ? 'active' : ''}}" bindtap="switchTab" data-tab="all">近30天</view>
+    <view class="tab {{activeTab === 'quarter' ? 'active' : ''}}" bindtap="switchTab" data-tab="quarter">近90天</view>
+  </view>
+
+  <view class="history-list" wx:if="{{!loading}}">
+    <view class="empty" wx:if="{{historyList.length === 0}}">
+      <text class="empty-icon">📝</text>
+      <text class="empty-text">暂无评测记录</text>
+      <text class="empty-hint">完成发音评测后记录将显示在这里</text>
+    </view>
+
+    <view class="history-item" wx:for="{{historyList}}" wx:key="id" bindtap="onItemTap" data-item="{{item}}">
+      <view class="item-left">
+        <view class="score-circle" style="border-color: {{item.scoreColor}}">
+          <text class="score-num" style="color: {{item.scoreColor}}">{{item.score}}</text>
+          <text class="score-label">{{item.gradeLabel}}</text>
+        </view>
+      </view>
+      <view class="item-center">
+        <view class="item-title">{{item.feedback || '发音评测'}}</view>
+        <view class="item-meta">
+          <text class="meta-tag" wx:if="{{item.matchedVariant}}">{{item.matchedVariant}}</text>
+          <text class="meta-tag" wx:if="{{item.mode}}">{{item.mode === 'LEARNING' ? '学习' : '挑战'}}</text>
+          <text class="meta-time">{{item.timeLabel}}</text>
+        </view>
+        <view class="item-scores" wx:if="{{item.mfccScore || item.f0Score}}">
+          <text wx:if="{{item.mfccScore}}">发音: {{item.mfccScore}}</text>
+          <text wx:if="{{item.f0Score}}">声调: {{item.f0Score}}</text>
+        </view>
+      </view>
+      <view class="item-right">
+        <text class="coin-earned" wx:if="{{item.coinEarned > 0}}">+{{item.coinEarned}}币</text>
+        <text class="arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+</view>

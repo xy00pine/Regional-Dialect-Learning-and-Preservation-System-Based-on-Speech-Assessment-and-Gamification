@@ -1,0 +1,56 @@
+<!-- 方言小剧场：标题+副标题 + 两列卡片网格 -->
+<view class="container">
+  <!-- 顶部：标题 + 副标题 -->
+  <view class="header">
+    <text class="title">方言小剧场</text>
+    <text class="subtitle">精选影视片段，沉浸式配音体验</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="tip">加载中...</view>
+  <view wx:elif="{{templates.length === 0}}" class="tip">暂无模板</view>
+
+  <!-- 两列卡片网格，纵向滚动 -->
+  <view wx:else class="card-grid">
+    <view
+      wx:for="{{templates}}"
+      wx:key="id"
+      class="card-item"
+      bindtap="onTapTemplate"
+      data-tpl="{{item}}"
+    >
+      <view class="card-inner">
+        <!-- 配图区（可占位） -->
+        <view class="card-cover">
+          <image
+            wx:if="{{item.cover_image_url}}"
+            class="cover-img"
+            src="{{item.cover_image_url}}"
+            mode="aspectFill"
+          />
+          <view wx:else class="cover-placeholder">剧照</view>
+          <!-- 右上角难度标签 -->
+          <view class="difficulty-tag difficulty-{{item.difficulty === 3 ? 'hard' : (item.difficulty === 2 ? 'medium' : 'easy')}}">
+            {{item.difficultyText || '简单'}}
+          </view>
+        </view>
+        <!-- 片名 -->
+        <text class="card-title">{{item.title}}</text>
+        <!-- 麦克风 + xxx配音 -->
+        <view class="card-meta">
+          <text class="icon-mic">🎤</text>
+          <text class="dubbing-count">{{item.dubbing_count != null ? item.dubbing_count : 0}}配音</text>
+        </view>
+        <!-- 可选：3 个进度圆点（占位） -->
+        <view class="progress-dots">
+          <view class="dot {{item.progress >= 1 ? 'done' : ''}}"></view>
+          <view class="dot {{item.progress >= 2 ? 'done' : ''}}"></view>
+          <view class="dot {{item.progress >= 3 ? 'done' : ''}}"></view>
+        </view>
+        <!-- 右下：去配音 -->
+        <view class="card-action">
+          <text class="link-dub">去配音</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,207 @@
+<view class="container">
+  <view class="overview-section">
+    <view class="section-title">学习概览</view>
+    <view class="stats-grid">
+      <view class="stat-card">
+        <text class="stat-value">{{overview.totalLearnDays || 0}}</text>
+        <text class="stat-label">学习天数</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-value">{{overview.totalAttempts || 0}}</text>
+        <text class="stat-label">评测次数</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-value">{{overview.avgScore || 0}}</text>
+        <text class="stat-label">平均评分</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-value">{{overview.excellentCount || 0}}</text>
+        <text class="stat-label">优秀次数</text>
+      </view>
+    </view>
+    <view class="streak-info" wx:if="{{overview.streakDays > 0}}">
+      <text class="streak-icon">🔥</text>
+      <text class="streak-text">连续学习 {{overview.streakDays}} 天</text>
+    </view>
+  </view>
+
+  <view class="chart-section">
+    <view class="section-header">
+      <text class="section-title">评分趋势</text>
+      <view class="period-tabs">
+        <text class="period-tab {{currentPeriod === 7 ? 'active' : ''}}" bindtap="changePeriod" data-days="7">7天</text>
+        <text class="period-tab {{currentPeriod === 30 ? 'active' : ''}}" bindtap="changePeriod" data-days="30">30天</text>
+      </view>
+    </view>
+    <view class="chart-container">
+      <view class="chart-y-axis">
+        <text class="y-label">100</text>
+        <text class="y-label">75</text>
+        <text class="y-label">50</text>
+        <text class="y-label">25</text>
+        <text class="y-label">0</text>
+      </view>
+      <view class="chart-area">
+        <view class="chart-bars">
+          <view wx:for="{{scoreTrend}}" wx:key="date" class="bar-item">
+            <view class="bar-wrapper">
+              <view class="bar" style="height: {{item.avgScore > 0 ? item.avgScore * 1.5 : 0}}rpx; background: {{item.avgScore >= 80 ? '#52c41a' : item.avgScore >= 60 ? '#1890ff' : '#faad14'}}"></view>
+            </view>
+            <text class="bar-label">{{item.date}}</text>
+          </view>
+        </view>
+        <view class="chart-grid">
+          <view class="grid-line"></view>
+          <view class="grid-line"></view>
+          <view class="grid-line"></view>
+          <view class="grid-line"></view>
+        </view>
+      </view>
+    </view>
+    <view class="chart-legend">
+      <view class="legend-item">
+        <view class="legend-color excellent"></view>
+        <text>优秀(≥80)</text>
+      </view>
+      <view class="legend-item">
+        <view class="legend-color good"></view>
+        <text>良好(60-79)</text>
+      </view>
+      <view class="legend-item">
+        <view class="legend-color improve"></view>
+        <text>待提高(&lt;60)</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="improvement-section" wx:if="{{improvement.hasData}}">
+    <view class="section-title">进步分析</view>
+    <view class="improvement-cards">
+      <view class="improvement-card">
+        <text class="improvement-label">综合评分</text>
+        <view class="improvement-values">
+          <text class="previous-value">{{improvement.previousAvgScore}}</text>
+          <text class="arrow {{improvement.scoreImprovement > 0 ? 'up' : improvement.scoreImprovement < 0 ? 'down' : ''}}">{{improvement.scoreImprovement > 0 ? '↑' : improvement.scoreImprovement < 0 ? '↓' : '→'}}</text>
+          <text class="current-value">{{improvement.recentAvgScore}}</text>
+        </view>
+        <text class="improvement-percent {{improvement.scoreImprovement > 0 ? 'positive' : improvement.scoreImprovement < 0 ? 'negative' : ''}}">
+          {{improvement.scoreImprovement > 0 ? '+' : ''}}{{improvement.scoreImprovement}}%
+        </text>
+      </view>
+      <view class="improvement-card">
+        <text class="improvement-label">发音准确度</text>
+        <view class="improvement-values">
+          <text class="previous-value">{{improvement.previousMfccScore}}</text>
+          <text class="arrow {{improvement.mfccImprovement > 0 ? 'up' : improvement.mfccImprovement < 0 ? 'down' : ''}}">{{improvement.mfccImprovement > 0 ? '↑' : improvement.mfccImprovement < 0 ? '↓' : '→'}}</text>
+          <text class="current-value">{{improvement.recentMfccScore}}</text>
+        </view>
+        <text class="improvement-percent {{improvement.mfccImprovement > 0 ? 'positive' : improvement.mfccImprovement < 0 ? 'negative' : ''}}">
+          {{improvement.mfccImprovement > 0 ? '+' : ''}}{{improvement.mfccImprovement}}%
+        </text>
+      </view>
+      <view class="improvement-card">
+        <text class="improvement-label">声调准确度</text>
+        <view class="improvement-values">
+          <text class="previous-value">{{improvement.previousF0Score}}</text>
+          <text class="arrow {{improvement.f0Improvement > 0 ? 'up' : improvement.f0Improvement < 0 ? 'down' : ''}}">{{improvement.f0Improvement > 0 ? '↑' : improvement.f0Improvement < 0 ? '↓' : '→'}}</text>
+          <text class="current-value">{{improvement.recentF0Score}}</text>
+        </view>
+        <text class="improvement-percent {{improvement.f0Improvement > 0 ? 'positive' : improvement.f0Improvement < 0 ? 'negative' : ''}}">
+          {{improvement.f0Improvement > 0 ? '+' : ''}}{{improvement.f0Improvement}}%
+        </text>
+      </view>
+    </view>
+  </view>
+
+  <view class="radar-section" wx:if="{{radarData.dimensions}}">
+    <view class="section-title">能力雷达图</view>
+    <view class="radar-chart">
+      <view class="radar-container">
+        <view wx:for="{{radarData.dimensions}}" wx:key="index" class="radar-axis" style="transform: rotate({{index * 60}}deg)">
+          <view class="axis-line"></view>
+          <text class="axis-label" style="transform: rotate(-{{index * 60}}deg)">{{item}}</text>
+        </view>
+        <view class="radar-polygon" style="clip-path: polygon({{radarData.clipPath}})">
+        </view>
+      </view>
+    </view>
+    <view class="radar-values">
+      <view class="radar-value-item" wx:for="{{radarData.dimensions}}" wx:key="index">
+        <text class="radar-dim-name">{{item}}</text>
+        <text class="radar-dim-value">{{radarData.values[index]}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="weakness-section" wx:if="{{weaknessData.hasData}}">
+    <view class="section-title">弱项分析</view>
+    <view class="weakness-cards">
+      <view class="weakness-card" wx:for="{{weaknessData.weaknesses}}" wx:key="index">
+        <text class="weakness-icon">⚠️</text>
+        <text class="weakness-name">{{item}}</text>
+      </view>
+    </view>
+    <view class="suggestions-list">
+      <view class="suggestion-item" wx:for="{{weaknessData.suggestions}}" wx:key="index">
+        <text class="suggestion-icon">💡</text>
+        <text class="suggestion-text">{{item}}</text>
+      </view>
+    </view>
+    <view class="review-focus" wx:if="{{weaknessData.reviewFocus}}">
+      <text class="focus-icon">🎯</text>
+      <text class="focus-text">建议重点：{{weaknessData.reviewFocus}}</text>
+    </view>
+  </view>
+
+  <view class="dialect-section">
+    <view class="section-title">方言学习进度</view>
+    <view class="dialect-list">
+      <view wx:for="{{dialectProgress}}" wx:key="dialect" class="dialect-item">
+        <view class="dialect-header">
+          <text class="dialect-name">{{item.dialectName}}</text>
+          <text class="dialect-score">平均分: {{item.avgScore}}</text>
+        </view>
+        <view class="progress-bar">
+          <view class="progress-fill" style="width: {{item.progressPercent}}%; background: {{item.progressPercent >= 80 ? '#52c41a' : item.progressPercent >= 50 ? '#1890ff' : '#faad14'}}"></view>
+        </view>
+        <view class="progress-text">
+          <text>已学习 {{item.learned}}/{{item.total}} 例句</text>
+          <text>{{item.progressPercent}}%</text>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{dialectProgress.length === 0}}" class="empty-tip">
+      <text>暂无学习记录，快去学习吧！</text>
+    </view>
+  </view>
+
+  <view class="calendar-section">
+    <view class="section-header">
+      <text class="section-title">学习日历</text>
+      <text class="current-month">{{currentMonth}}</text>
+    </view>
+    <view class="calendar-weekdays">
+      <text wx:for="{{weekdays}}" wx:key="*this" class="weekday">{{item}}</text>
+    </view>
+    <view class="calendar-grid">
+      <view wx:for="{{calendar}}" wx:key="date" class="calendar-day {{item.isToday ? 'today' : ''}} {{item.isFuture ? 'future' : ''}} {{item.count > 0 ? 'has-record' : ''}}">
+        <text class="day-number">{{item.day}}</text>
+        <view wx:if="{{item.count > 0}}" class="day-indicator {{item.count >= 5 ? 'high' : item.count >= 3 ? 'medium' : 'low'}}"></view>
+      </view>
+    </view>
+    <view class="calendar-legend">
+      <view class="legend-item">
+        <view class="indicator-sample low"></view>
+        <text>1-2次</text>
+      </view>
+      <view class="legend-item">
+        <view class="indicator-sample medium"></view>
+        <text>3-4次</text>
+      </view>
+      <view class="legend-item">
+        <view class="indicator-sample high"></view>
+        <text>5次以上</text>
+      </view>
+    </view>
+  </view>
+</view>

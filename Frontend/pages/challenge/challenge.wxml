@@ -1,0 +1,99 @@
+<view class="container">
+  <view class="header">
+    <text class="title">方言挑战</text>
+    <text class="subtitle">用你的方言读出例句，看看最像哪个地方的话</text>
+  </view>
+
+  <view class="unlocked-info" wx:if="{{unlockedVariants.length > 0}}">
+    <text class="info-text">已解锁 {{unlockedVariants.length}}/{{totalVariants}} 种方言变体</text>
+    <view class="variant-tags">
+      <text class="tag" wx:for="{{unlockedVariants}}" wx:key="variant">{{item.variantName}}</text>
+    </view>
+  </view>
+
+  <view class="sentence-card" wx:if="{{currentSentence}}">
+    <view class="sentence-header">
+      <text class="sentence-index">{{sentenceIndex + 1}}/{{sentences.length}}</text>
+    </view>
+    <view class="sentence-content">
+      <text class="sentence-text">{{currentSentence.sentenceTitle}}</text>
+    </view>
+    <view class="sentence-nav">
+      <button class="nav-btn" bindtap="prevSentence" disabled="{{sentenceIndex === 0}}">上一句</button>
+      <button class="nav-btn" bindtap="nextSentence" disabled="{{sentenceIndex === sentences.length - 1}}">下一句</button>
+    </view>
+  </view>
+
+  <view class="record-section">
+    <view class="record-btn {{isRecording ? 'recording' : ''}}" bindtap="{{isRecording ? 'stopRecord' : 'startRecord'}}">
+      <text class="record-icon">{{isRecording ? '⏹' : '🎤'}}</text>
+      <text>{{isRecording ? '停止录音 (' + recordingTime + 's)' : '开始录音'}}</text>
+    </view>
+
+    <view class="record-actions" wx:if="{{audioPath && !isRecording}}">
+      <button class="action-btn" bindtap="playRecord">试听录音</button>
+      <button class="action-btn" bindtap="startRecord">重新录音</button>
+    </view>
+  </view>
+
+  <button class="submit-btn" bindtap="submitChallenge" disabled="{{!audioPath || loading}}" loading="{{loading}}">
+    提交挑战
+  </button>
+
+  <view class="result-card" wx:if="{{showResult && result}}">
+    <view class="result-header">
+      <view class="grade-display {{result.grade}}">
+        <text class="grade-letter">{{result.grade}}</text>
+        <text class="grade-label">等级</text>
+      </view>
+      <text class="score {{result.score >= 80 ? 'excellent' : result.score >= 60 ? 'pass' : 'fail'}}">{{result.score}}</text>
+      <text class="score-label">分</text>
+    </view>
+
+    <view class="probability-section" wx:if="{{result.topVariants && result.topVariants.length > 0}}">
+      <text class="section-title">发音分析</text>
+      <view class="probability-list">
+        <view class="probability-item {{item.isAuthentic ? 'authentic' : ''}}" wx:for="{{result.topVariants}}" wx:key="variant">
+          <view class="probability-rank">
+            <text class="rank-emoji">{{index === 0 ? '🥇' : index === 1 ? '🥈' : '🥉'}}</text>
+            <text class="variant-name">{{item.variantName}}</text>
+            <text class="authentic-tag" wx:if="{{item.isAuthentic}}">地道!</text>
+            <text class="probability-value">{{item.probability}}%</text>
+          </view>
+          <view class="probability-bar-container">
+            <view class="probability-bar" style="width: {{item.probability}}%"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="score-detail">
+      <view class="detail-item">
+        <text class="detail-label">发音准确度</text>
+        <text class="detail-value">{{result.mfccScore != null ? result.mfccScore : result.score}}分</text>
+      </view>
+      <view class="detail-item">
+        <text class="detail-label">声调准确度</text>
+        <text class="detail-value">{{result.f0Score != null ? result.f0Score : result.score}}分</text>
+      </view>
+    </view>
+
+    <view class="feedback">
+      <text>{{result.feedback}}</text>
+    </view>
+
+    <view class="reward" wx:if="{{result.coinEarned > 0}}">
+      <text class="coin-icon">🪙</text>
+      <text>获得 {{result.coinEarned}} 方言币</text>
+    </view>
+
+    <view class="result-actions">
+      <button class="result-btn" bindtap="retry">再试一次</button>
+      <button class="result-btn primary" bindtap="goToNext">下一题</button>
+    </view>
+  </view>
+
+  <view class="footer">
+    <button class="footer-btn" bindtap="viewAchievements">查看成就</button>
+  </view>
+</view>

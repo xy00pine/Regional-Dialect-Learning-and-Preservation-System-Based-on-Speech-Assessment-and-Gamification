@@ -1,0 +1,49 @@
+.container {
+  padding: 20rpx;
+}
+
+.header {
+  margin-bottom: 24rpx;
+}
+
+.title {
+  font-size: 34rpx;
+  font-weight: bold;
+}
+
+.script {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  color: #555;
+}
+
+.select-section {
+  margin-top: 32rpx;
+}
+
+.path {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #666;
+}
+
+.submit-section {
+  margin-top: 32rpx;
+}
+
+.result-section {
+  margin-top: 32rpx;
+  border-top: 1px solid #eee;
+  padding-top: 16rpx;
+}
+
+.msg {
+  font-size: 28rpx;
+}
+
+.coin {
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  color: #ff9800;
+}
+

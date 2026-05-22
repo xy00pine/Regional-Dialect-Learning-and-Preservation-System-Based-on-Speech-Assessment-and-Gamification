@@ -1,0 +1,75 @@
+<view class="container">
+  <view class="game-container">
+    <view class="header">
+      <view class="countdown" style="color: {{countdown <= 5 ? '#ff4d4f' : '#667eea'}}">
+        {{countdown}}秒
+      </view>
+      <view class="score">{{levelType}}</view>
+    </view>
+
+    <view class="quiz-container">
+      <view class="question">
+        <text class="question-text">{{questionText}}</text>
+      </view>
+
+      <view class="options">
+        <view
+          wx:if="{{optionA}}"
+          class="option {{selectedOption === 'A' ? 'selected' : ''}} {{submitted && correctOption === 'A' ? 'correct' : ''}} {{submitted && selectedOption === 'A' && !correct ? 'wrong' : ''}}"
+          data-value="A"
+          bindtap="onSelectOption"
+        >
+          <text class="option-label">A</text>
+          <text class="option-text">{{optionA}}</text>
+        </view>
+
+        <view
+          wx:if="{{optionB}}"
+          class="option {{selectedOption === 'B' ? 'selected' : ''}} {{submitted && correctOption === 'B' ? 'correct' : ''}} {{submitted && selectedOption === 'B' && !correct ? 'wrong' : ''}}"
+          data-value="B"
+          bindtap="onSelectOption"
+        >
+          <text class="option-label">B</text>
+          <text class="option-text">{{optionB}}</text>
+        </view>
+
+        <view
+          wx:if="{{optionC}}"
+          class="option {{selectedOption === 'C' ? 'selected' : ''}} {{submitted && correctOption === 'C' ? 'correct' : ''}} {{submitted && selectedOption === 'C' && !correct ? 'wrong' : ''}}"
+          data-value="C"
+          bindtap="onSelectOption"
+        >
+          <text class="option-label">C</text>
+          <text class="option-text">{{optionC}}</text>
+        </view>
+
+        <view
+          wx:if="{{optionD}}"
+          class="option {{selectedOption === 'D' ? 'selected' : ''}} {{submitted && correctOption === 'D' ? 'correct' : ''}} {{submitted && selectedOption === 'D' && !correct ? 'wrong' : ''}}"
+          data-value="D"
+          bindtap="onSelectOption"
+        >
+          <text class="option-label">D</text>
+          <text class="option-text">{{optionD}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{hasResult}}" class="result-feedback">
+        <text class="result-text {{correct ? 'correct' : 'wrong'}}">
+          {{correct ? '回答正确！' : '回答错误'}}
+        </text>
+        <text wx:if="{{correct}}" class="coin-earned">+{{coinEarned}} 方言币</text>
+      </view>
+
+      <view class="submit-btn">
+        <button
+          class="btn-submit {{selectedOption ? 'active' : ''}}"
+          disabled="{{!selectedOption || submitted}}"
+          bindtap="onSubmit"
+        >
+          提交答案
+        </button>
+      </view>
+    </view>
+  </view>
+</view>
